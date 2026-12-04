@@ -83,22 +83,28 @@
   #go.round svg { width:22px; height:22px; stroke:#000; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
   #go.round.rec { transform:scale(1.5); box-shadow:0 0 0 6px rgba(57,255,20,.22); }
   #go.round.lock svg.i-mic, #go.round.lock svg.i-send-ic { display:none; }
-  #rec { flex:1; display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0 12px; height:46px; min-width:0; }
+  /* Panneau d'enregistrement façon WhatsApp */
+  #go { position:relative; z-index:41; margin-left:auto; }
+  #rec { position:absolute; left:-16px; right:-16px; bottom:-10px; z-index:40; min-height:72px; background:var(--card); border-top:1px solid var(--line); border-radius:24px 24px 0 0; padding:14px 16px 16px; box-shadow:0 -6px 24px rgba(0,0,0,.45); }
   #rec.hidden { display:none; }
-  #rec .rd { width:10px; height:10px; border-radius:50%; background:var(--err); flex:none; animation:blink 1s infinite; }
-  #rec.pause .rd { animation:none; opacity:.4; }
-  @keyframes blink { 50% { opacity:.25; } }
-  #rec .tm { font-variant-numeric:tabular-nums; font-weight:700; min-width:38px; }
-  #rec canvas { flex:1; height:32px; min-width:0; }
-  #rec .hint { color:var(--muted); font-size:.8rem; white-space:nowrap; }
-  #rec .ic { background:transparent; border:1px solid var(--line); color:var(--text); width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0; flex:none; }
-  #rec .ic svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-  #rec .ic.del { border-color:var(--err); color:var(--err); }
-  #rec .ic.pz { border-color:var(--neon); color:var(--neon); }
-  #rec .ic.hidden { display:none; }
-  #lockpill { position:absolute; right:0; bottom:60px; width:42px; padding:10px 0; border-radius:999px; background:var(--card); border:1px solid var(--neon); color:var(--neon); display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.7rem; }
+  #rec.hold { padding-right:84px; }
+  #rec .r-top { display:flex; align-items:center; gap:12px; height:44px; }
+  #rec .tm { font-variant-numeric:tabular-nums; font-weight:600; font-size:1.55rem; min-width:58px; }
+  #rec canvas { flex:1; height:44px; min-width:0; width:100%; }
+  #rec .r-hint { color:var(--muted); font-size:.85rem; margin-top:2px; }
+  #rec .r-bot { display:flex; align-items:center; gap:10px; margin-top:14px; }
+  #rec.hold .r-bot, #rec.lock .r-hint { display:none; }
+  #rec .r-del, #rec .r-send { width:54px; height:54px; border-radius:50%; border:0; padding:0; flex:none; display:flex; align-items:center; justify-content:center; }
+  #rec .r-del { background:#2a1316; color:var(--err); }
+  #rec .r-send { background:var(--neon); color:#000; }
+  #rec .r-pz { flex:1; height:54px; border-radius:999px; border:1px solid var(--line); background:#1f2224; color:var(--text); font-size:1.05rem; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px; }
+  #rec svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #rec .r-pz svg { fill:currentColor; stroke:none; width:22px; height:22px; }
+  #lockpill { position:absolute; right:0; bottom:78px; z-index:41; width:42px; padding:10px 0; border-radius:999px; background:var(--card); border:1px solid var(--neon); color:var(--neon); display:flex; flex-direction:column; align-items:center; gap:6px; }
   #lockpill.hidden { display:none; }
   #lockpill svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #budy-fond-btn { bottom:84px !important; }
+  body.recording #budy-fond-btn { display:none !important; }
   #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.9rem; z-index:50; }
   #toast.hidden { display:none; }
   .b.vo { display:flex; align-items:center; gap:10px; min-width:210px; padding:8px 12px; }
@@ -199,11 +205,13 @@
       <form id="send">
         <input id="body" maxlength="1000" placeholder="Écris un message..." autocomplete="off">
         <div id="rec" class="hidden">
-          <button type="button" class="ic del hidden" id="rec-del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
-          <span class="rd"></span><span class="tm" id="rec-tm">0:00</span>
-          <canvas id="rec-cv" width="400" height="64"></canvas>
-          <span class="hint" id="rec-hint">&#9664; Glisse pour annuler</span>
-          <button type="button" class="ic pz hidden" id="rec-pz" aria-label="Pause"><svg viewBox="0 0 24 24" id="rec-pz-ic"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+          <div class="r-top"><span class="tm" id="rec-tm">0:00</span><canvas id="rec-cv" width="560" height="88"></canvas></div>
+          <div class="r-hint" id="rec-hint">&#9664; Glisse vers la gauche pour annuler</div>
+          <div class="r-bot">
+            <button type="button" class="r-del" id="rec-del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+            <button type="button" class="r-pz" id="rec-pz"><svg viewBox="0 0 24 24" id="rec-pz-ic"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg><span id="rec-pz-tx">Pause</span></button>
+            <button type="button" class="r-send" id="rec-send" aria-label="Envoyer le vocal"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+          </div>
         </div>
         <div id="lockpill" class="hidden"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></div>
         <button class="btn round" id="go" type="submit" aria-label="Envoyer ou enregistrer un message vocal">
@@ -594,11 +602,12 @@
   }
   function drawLive() {
     if (!R) return;
-    var w = cv.width, h = cv.height, step = 6, n = Math.floor(w / step), arr = R.live.slice(-n);
-    cx.clearRect(0, 0, w, h); cx.fillStyle = "#39ff14";
-    for (var i = 0; i < arr.length; i++) {
-      var bh = Math.max(4, arr[i] * h), x = w - (arr.length - i) * step;
-      cx.fillRect(x, (h - bh) / 2, 3, bh);
+    var w = cv.width, h = cv.height, step = 8, n = Math.floor(w / step), arr = R.live;
+    cx.clearRect(0, 0, w, h);
+    for (var k = 0; k < n; k++) {
+      var idx = arr.length - (n - k), x = k * step + 2, lvl = idx >= 0 ? arr[idx] : 0;
+      if (lvl < 0.08) { cx.fillStyle = "#5d666b"; cx.beginPath(); cx.arc(x + 1.5, h / 2, 2, 0, 6.2832); cx.fill(); }
+      else { var bh = Math.max(8, lvl * h); cx.fillStyle = "#39ff14"; cx.fillRect(x, (h - bh) / 2, 3, bh); }
     }
   }
   function tick() {
@@ -619,15 +628,15 @@
   }
   function setUI(state) { /* state: idle | hold | lock */
     var holding = state === "hold", locked = state === "lock", idle = state === "idle";
-    recBox.className = idle ? "hidden" : (R && R.paused ? "pause" : "");
+    recBox.className = idle ? "hidden" : (locked ? "lock" : "hold") + (R && R.paused ? " pause" : "");
     $("body").style.display = idle ? "" : "none";
     $("lockpill").className = holding ? "" : "hidden";
-    $("rec-hint").style.display = holding ? "" : "none";
-    $("rec-del").className = "ic del" + (locked ? "" : " hidden");
-    $("rec-pz").className = "ic pz" + (locked ? "" : " hidden");
     go.className = "btn round" + (holding ? " rec" : "");
-    go.querySelector(".i-mic").style.display = (idle ? ($("body").value.trim() ? "none" : "") : "none");
-    go.querySelector(".i-send-ic").style.display = idle ? ($("body").value.trim() ? "" : "none") : "";
+    go.style.visibility = locked ? "hidden" : "";
+    document.body.classList.toggle("recording", !idle);
+    var typed = !!$("body").value.trim();
+    go.querySelector(".i-mic").style.display = (idle && typed) ? "none" : "";
+    go.querySelector(".i-send-ic").style.display = (idle && typed) ? "" : "none";
   }
   function cleanup() {
     if (!R) return;
@@ -733,11 +742,13 @@
   go.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   go.addEventListener("click", function (e) { if (!($("body").value || "").trim()) e.preventDefault(); });
   $("rec-del").onclick = cancelRec;
+  $("rec-send").onclick = function () { finish(true); };
   $("rec-pz").onclick = function () {
     if (!R || R.pending) return;
-    var ic = $("rec-pz-ic");
-    if (!R.paused) { R.rec.pause(); R.paused = true; R.acc = R.ms; recBox.className = "pause"; ic.innerHTML = '<path d="M7 4v16l13-8z"/>'; }
-    else { R.rec.resume(); R.paused = false; R.t0 = performance.now(); recBox.className = ""; ic.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'; }
+    var ic = $("rec-pz-ic"), tx = $("rec-pz-tx");
+    if (!R.paused) { R.rec.pause(); R.paused = true; R.acc = R.ms; ic.innerHTML = '<path d="M7 4v16l13-8z"/>'; tx.textContent = "Reprendre"; }
+    else { R.rec.resume(); R.paused = false; R.t0 = performance.now(); ic.innerHTML = '<rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/>'; tx.textContent = "Pause"; }
+    recBox.classList.toggle("pause", R.paused);
   };
   /* sortie du chat : on coupe tout */
   var oldBack = $("back").onclick;
@@ -761,4 +772,4 @@
 </script>
 <script src="ui.js"></script>
 </body>
-            </html>
+</html>
