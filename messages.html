@@ -472,6 +472,228 @@
   };
 
   /* ---------- Démarrage ---------- */
+    /* ---------- Voice : lecture ---------- */
+  var BARS = 36, currentAudio = null, currentBtn = null;
+  var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+  function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function peaksOf(m) {
+    var p = m.audio_wave;
+    if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = null; } }
+    if (!Array.isArray(p) || !p.length) { p = []; for (var i = 0; i < BARS; i++) p.push(0.25 + 0.5 * Math.abs(Math.sin(i * 1.7))); }
+    return p;
+  }
+  function addVoice(m) {
+    var mine = m.sender_id === me, total = Number(m.audio_ms) || 0;
+    var b = el("div", "b vo" + (mine ? " me" : ""));
+    var pl = el("button", "pl"); pl.type = "button"; pl.innerHTML = ICON_PLAY; pl.setAttribute("aria-label", "Écouter");
+    var mid = el("div", "mid"), wv = el("div", "wv"), bars = [];
+    peaksOf(m).forEach(function (v) { var i = document.createElement("i"); i.style.height = Math.max(12, Math.min(100, v * 100)) + "%"; wv.appendChild(i); bars.push(i); });
+    var mt = el("div", "mt"), dur = el("span", null, mmss(total));
+    var sp = el("button", "sp hidden", "1×"); sp.type = "button";
+    var meta = el("span", null, hhmm(m.created_at));
+    var right = el("span"); right.style.display = "flex"; right.style.gap = "6px"; right.style.alignItems = "center";
+    right.appendChild(sp); right.appendChild(meta);
+    if (!mine) { var rb = el("button", "rep", "Signaler"); rb.type = "button"; rb.onclick = function () { openReport(m.id, "Message vocal"); }; right.appendChild(rb); }
+    mt.appendChild(dur); mt.appendChild(right);
+    mid.appendChild(wv); mid.appendChild(mt); b.appendChild(pl); b.appendChild(mid);
+
+    var au = null, rates = [1, 1.5, 2], ri = 0;
+    function paint(ratio) { var n = Math.round(ratio * bars.length); bars.forEach(function (x, k) { x.className = k < n ? "on" : ""; }); }
+    function stop(reset) {
+      if (au) au.pause();
+      pl.innerHTML = ICON_PLAY; sp.className = "sp hidden";
+      if (reset) { paint(0); dur.textContent = mmss(total); if (au) au.currentTime = 0; }
+    }
+    pl.onclick = function () {
+      if (au && !au.paused) { stop(false); return; }
+      if (currentAudio && currentAudio !== au) { currentAudio.pause(); if (currentBtn) currentBtn(); }
+      if (!au) {
+        au = new Audio(m.audio_url); au.preload = "auto";
+        au.ontimeupdate = function () {
+          var t = total || (au.duration && isFinite(au.duration) ? au.duration * 1000 : 0);
+          if (t) { paint(Math.min(1, au.currentTime * 1000 / t)); dur.textContent = mmss(au.currentTime * 1000); }
+        };
+        au.onended = function () { stop(true); };
+        au.onerror = function () { stop(true); toast("Lecture impossible."); };
+      }
+      au.playbackRate = rates[ri];
+      var pr = au.play(); if (pr && pr.catch) pr.catch(function () { stop(true); toast("Lecture impossible."); });
+      pl.innerHTML = ICON_PAUSE; sp.className = "sp";
+      currentAudio = au; currentBtn = function () { stop(false); };
+    };
+    sp.onclick = function () { ri = (ri + 1) % rates.length; sp.textContent = rates[ri] + "×"; if (au) au.playbackRate = rates[ri]; };
+    var box = $("bubbles"); box.appendChild(b); box.scrollTop = box.scrollHeight;
+  }
+
+  /* ---------- Voice : enregistrement ---------- */
+  var toastT = null;
+  function toast(t) { var x = $("toast"); x.textContent = t; x.className = ""; clearTimeout(toastT); toastT = setTimeout(function () { x.className = "hidden"; }, 2200); }
+  var go = $("go"), recBox = $("rec"), cv = $("rec-cv"), cx = cv.getContext("2d");
+  var R = null;
+
+  function refreshBtn() {
+    var typed = ($("body").value || "").trim().length > 0;
+    go.querySelector(".i-mic").style.display = typed ? "none" : "";
+    go.querySelector(".i-send-ic").style.display = typed ? "" : "none";
+  }
+  $("body").addEventListener("input", refreshBtn);
+
+  function bestType() {
+    var t = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < t.length; i++) { if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t[i])) return t[i]; }
+    return "";
+  }
+  function drawLive() {
+    if (!R) return;
+    var w = cv.width, h = cv.height, step = 6, n = Math.floor(w / step), arr = R.live.slice(-n);
+    cx.clearRect(0, 0, w, h); cx.fillStyle = "#39ff14";
+    for (var i = 0; i < arr.length; i++) {
+      var bh = Math.max(4, arr[i] * h), x = w - (arr.length - i) * step;
+      cx.fillRect(x, (h - bh) / 2, 3, bh);
+    }
+  }
+  function tick() {
+    if (!R) return;
+    var now = performance.now();
+    if (!R.paused) R.ms = R.acc + (now - R.t0);
+    $("rec-tm").textContent = mmss(R.ms);
+    if (!R.paused && now - R.lastSample > 60) {
+      R.lastSample = now;
+      R.an.getByteTimeDomainData(R.buf);
+      var sum = 0; for (var i = 0; i < R.buf.length; i++) { var v = (R.buf[i] - 128) / 128; sum += v * v; }
+      var lvl = Math.min(1, Math.sqrt(sum / R.buf.length) * 4.5);
+      R.live.push(lvl); R.all.push(lvl);
+    }
+    drawLive();
+    if (R.ms >= 5 * 60 * 1000) { finish(true); return; }
+    R.raf = requestAnimationFrame(tick);
+  }
+  function setUI(state) {
+    var holding = state === "hold", locked = state === "lock", idle = state === "idle";
+    recBox.className = idle ? "hidden" : (R && R.paused ? "pause" : "");
+    $("body").style.display = idle ? "" : "none";
+    $("lockpill").className = holding ? "" : "hidden";
+    $("rec-hint").style.display = holding ? "" : "none";
+    $("rec-del").className = "ic del" + (locked ? "" : " hidden");
+    $("rec-pz").className = "ic pz" + (locked ? "" : " hidden");
+    go.className = "btn round" + (holding ? " rec" : "");
+    go.querySelector(".i-mic").style.display = (idle ? ($("body").value.trim() ? "none" : "") : "none");
+    go.querySelector(".i-send-ic").style.display = idle ? ($("body").value.trim() ? "" : "none") : "";
+  }
+  function cleanup() {
+    if (!R) return;
+    cancelAnimationFrame(R.raf);
+    try { R.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { R.ctx.close(); } catch (e) {}
+    R = null; setUI("idle"); refreshBtn();
+  }
+  function startRec(ev) {
+    if (R || !currentConv) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast("Ton navigateur ne supporte pas le vocal."); return; }
+    var sid = {}; R = { pending: true, sid: sid, state: "hold", sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId };
+    try { go.setPointerCapture(ev.pointerId); } catch (e) {}
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      if (!R || R.sid !== sid) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      if (R.released) { stream.getTracks().forEach(function (t) { t.stop(); }); R = null; toast("Maintiens le bouton pour enregistrer."); return; }
+      var type = bestType(), rec;
+      try { rec = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); }
+      catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); R = null; toast("Enregistrement impossible."); return; }
+      var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), an = ctx.createAnalyser();
+      an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an);
+      R.pending = false; R.stream = stream; R.rec = rec; R.ctx = ctx; R.an = an; R.buf = new Uint8Array(an.fftSize);
+      R.chunks = []; R.live = []; R.all = []; R.type = rec.mimeType || type || "audio/webm";
+      R.acc = 0; R.t0 = performance.now(); R.ms = 0; R.lastSample = 0; R.paused = false;
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) R && R.chunks.push(e.data); };
+      rec.start(250);
+      if (navigator.vibrate) navigator.vibrate(20);
+      setUI(R.state === "lock" ? "lock" : "hold"); tick();
+    }).catch(function () { R = null; toast("Autorise le micro dans ton navigateur."); });
+  }
+  function moveRec(ev) {
+    if (!R || R.state !== "hold") return;
+    var dx = ev.clientX - R.sx, dy = ev.clientY - R.sy;
+    if (dx < -90) { cancelRec(); return; }
+    if (dy < -70) { R.state = "lock"; if (!R.pending) setUI("lock"); if (navigator.vibrate) navigator.vibrate(15); }
+  }
+  function endHold(ev) {
+    if (!R) return;
+    try { go.releasePointerCapture(ev.pointerId); } catch (e) {}
+    if (R.pending) { R.released = true; return; }
+    if (R.state === "hold") finish(true);
+  }
+  function cancelRec() {
+    if (!R) return;
+    var r = R;
+    if (r.rec && r.rec.state !== "inactive") { r.rec.onstop = null; try { r.rec.stop(); } catch (e) {} }
+    cleanup();
+  }
+  function finish(send) {
+    if (!R || R.pending) return;
+    var r = R, rec = r.rec;
+    rec.onstop = function () {
+      var ms = Math.round(r.ms), blob = new Blob(r.chunks, { type: r.type }), wave = shrink(r.all);
+      cleanup();
+      if (!send) return;
+      if (ms < 700) { toast("Trop court. Maintiens pour enregistrer."); return; }
+      sendVoice(blob, ms, wave);
+    };
+    cancelAnimationFrame(r.raf);
+    try { if (rec.state !== "inactive") rec.stop(); else rec.onstop(); } catch (e) { cleanup(); }
+  }
+  function shrink(a) {
+    var out = [];
+    if (!a.length) { for (var k = 0; k < BARS; k++) out.push(0.2); return out; }
+    var size = a.length / BARS, mx = 0.05;
+    for (var i = 0; i < BARS; i++) {
+      var s = Math.floor(i * size), e = Math.max(s + 1, Math.floor((i + 1) * size)), m = 0;
+      for (var j = s; j < e && j < a.length; j++) if (a[j] > m) m = a[j];
+      out.push(m); if (m > mx) mx = m;
+    }
+    return out.map(function (v) { return Math.round(Math.max(0.12, v / mx) * 100) / 100; });
+  }
+  function sendVoice(blob, ms, wave) {
+    var conv = currentConv; if (!conv || !me) return;
+    var ext = blob.type.indexOf("mp4") > -1 ? "m4a" : blob.type.indexOf("ogg") > -1 ? "ogg" : "webm";
+    var path = me + "/" + Date.now() + "." + ext;
+    go.disabled = true; toast("Envoi du vocal...");
+    db.storage.from("voices").upload(path, blob, { contentType: blob.type.split(";")[0], cacheControl: "31536000" }).then(function (up) {
+      if (up.error) throw up.error;
+      var url = db.storage.from("voices").getPublicUrl(path).data.publicUrl;
+      return db.from("messages").insert({ conversation_id: conv, sender_id: me, body: "🎤 Message vocal", audio_url: url, audio_ms: ms, audio_wave: wave }).select("*");
+    }).then(function (r) {
+      go.disabled = false;
+      if (r.error) throw r.error;
+      $("toast").className = "hidden";
+      (r.data || []).forEach(addBubble);
+    }).catch(function (e) {
+      go.disabled = false;
+      var m = ((e && e.message) || "").toLowerCase();
+      if (m.indexOf("bucket") > -1 || m.indexOf("audio_") > -1 || m.indexOf("column") > -1) toast("Voice pas encore activé (SQL Supabase).");
+      else toast(nice((e && e.message) || ""));
+    });
+  }
+
+  go.addEventListener("pointerdown", function (ev) {
+    if (($("body").value || "").trim()) return;
+    if (R && R.state === "lock") { ev.preventDefault(); finish(true); return; }
+    ev.preventDefault(); startRec(ev);
+  });
+  go.addEventListener("pointermove", moveRec);
+  go.addEventListener("pointerup", endHold);
+  go.addEventListener("pointercancel", function () { if (R && R.state === "hold") cancelRec(); });
+  go.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  go.addEventListener("click", function (e) { if (!($("body").value || "").trim()) e.preventDefault(); });
+  $("rec-del").onclick = cancelRec;
+  $("rec-pz").onclick = function () {
+    if (!R || R.pending) return;
+    var ic = $("rec-pz-ic");
+    if (!R.paused) { R.rec.pause(); R.paused = true; R.acc = R.ms; recBox.className = "pause"; ic.innerHTML = '<path d="M7 4v16l13-8z"/>'; }
+    else { R.rec.resume(); R.paused = false; R.t0 = performance.now(); recBox.className = ""; ic.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'; }
+  };
+  var oldBack = $("back").onclick;
+  $("back").onclick = function () { cancelRec(); if (currentAudio) currentAudio.pause(); oldBack(); };
+  refreshBtn();
   db.auth.getSession().then(function (s) {
     var sess = s.data && s.data.session;
     if (!sess) { $("guest").className = "card"; return; }
