@@ -76,6 +76,42 @@
   .cr .rt.un { color:var(--neon); }
   .cr .rt .dot { margin-left:0; }
   .sep { color:var(--muted); font-size:.8rem; padding:10px 0 2px; }
+
+  /* ---------- Voice (messages vocaux) ---------- */
+  #send { position:relative; align-items:center; }
+  #go.round { width:46px; height:46px; padding:0; border-radius:50%; flex:none; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .12s, box-shadow .12s; }
+  #go.round svg { width:22px; height:22px; stroke:#000; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  #go.round.rec { transform:scale(1.5); box-shadow:0 0 0 6px rgba(57,255,20,.22); }
+  #go.round.lock svg.i-mic, #go.round.lock svg.i-send-ic { display:none; }
+  #rec { flex:1; display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:0 12px; height:46px; min-width:0; }
+  #rec.hidden { display:none; }
+  #rec .rd { width:10px; height:10px; border-radius:50%; background:var(--err); flex:none; animation:blink 1s infinite; }
+  #rec.pause .rd { animation:none; opacity:.4; }
+  @keyframes blink { 50% { opacity:.25; } }
+  #rec .tm { font-variant-numeric:tabular-nums; font-weight:700; min-width:38px; }
+  #rec canvas { flex:1; height:32px; min-width:0; }
+  #rec .hint { color:var(--muted); font-size:.8rem; white-space:nowrap; }
+  #rec .ic { background:transparent; border:1px solid var(--line); color:var(--text); width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0; flex:none; }
+  #rec .ic svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #rec .ic.del { border-color:var(--err); color:var(--err); }
+  #rec .ic.pz { border-color:var(--neon); color:var(--neon); }
+  #rec .ic.hidden { display:none; }
+  #lockpill { position:absolute; right:0; bottom:60px; width:42px; padding:10px 0; border-radius:999px; background:var(--card); border:1px solid var(--neon); color:var(--neon); display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.7rem; }
+  #lockpill.hidden { display:none; }
+  #lockpill svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.9rem; z-index:50; }
+  #toast.hidden { display:none; }
+  .b.vo { display:flex; align-items:center; gap:10px; min-width:210px; padding:8px 12px; }
+  .vo .pl { width:36px; height:36px; border-radius:50%; border:0; background:var(--neon); color:#000; display:flex; align-items:center; justify-content:center; padding:0; flex:none; }
+  .vo .pl svg { width:16px; height:16px; fill:#000; stroke:none; }
+  .vo .mid { flex:1; min-width:0; }
+  .vo .wv { display:flex; align-items:center; gap:2px; height:28px; }
+  .vo .wv i { flex:1; min-width:2px; border-radius:2px; background:var(--line); display:block; }
+  .vo .wv i.on { background:var(--neon); }
+  .vo .mt { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:.7rem; margin-top:2px; }
+  .vo .sp { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:999px; font-size:.7rem; padding:1px 8px; }
+  .vo .sp.hidden { display:none; }
+  .vo .rep { margin-left:0; }
 </style>
 </head>
 <body>
@@ -162,8 +198,20 @@
       <div id="bubbles"></div>
       <form id="send">
         <input id="body" maxlength="1000" placeholder="Écris un message..." autocomplete="off">
-        <button class="btn" id="go" type="submit" data-i="send">Envoyer</button>
+        <div id="rec" class="hidden">
+          <button type="button" class="ic del hidden" id="rec-del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+          <span class="rd"></span><span class="tm" id="rec-tm">0:00</span>
+          <canvas id="rec-cv" width="400" height="64"></canvas>
+          <span class="hint" id="rec-hint">&#9664; Glisse pour annuler</span>
+          <button type="button" class="ic pz hidden" id="rec-pz" aria-label="Pause"><svg viewBox="0 0 24 24" id="rec-pz-ic"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        </div>
+        <div id="lockpill" class="hidden"><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></div>
+        <button class="btn round" id="go" type="submit" aria-label="Envoyer ou enregistrer un message vocal">
+          <svg class="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v4"/></svg>
+          <svg class="i-send-ic" viewBox="0 0 24 24" style="display:none"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
       </form>
+      <div id="toast" class="hidden"></div>
     </div>
   </div>
 </main>
@@ -356,6 +404,7 @@
   /* ---------- Chat ---------- */
   function addBubble(m) {
     if (shown[m.id]) return; shown[m.id] = 1;
+    if (m.audio_url) { addVoice(m); return; }
     var b = el("div", "b" + (m.sender_id === me ? " me" : ""), m.body);
     var sm = el("small", null, hhmm(m.created_at));
     if (m.sender_id !== me) {
@@ -444,7 +493,7 @@
     $("list-view").className = "hidden"; $("chat").className = "";
     $("chat-name").textContent = name; $("bubbles").textContent = "";
     loadCallBar();
-    db.from("messages").select("id,sender_id,body,created_at").eq("conversation_id", convId)
+    db.from("messages").select("*").eq("conversation_id", convId)
       .order("created_at", { ascending: true }).limit(200).then(function (r) {
         (r.data || []).forEach(addBubble);
         db.rpc("mark_read", { p_conv: convId }).then(function () {});
@@ -463,16 +512,15 @@
     e.preventDefault();
     var t = $("body").value.trim(); if (!t || !currentConv) return;
     $("go").disabled = true;
-    db.from("messages").insert({ conversation_id: currentConv, sender_id: me, body: t }).select("id,sender_id,body,created_at").then(function (r) {
+    db.from("messages").insert({ conversation_id: currentConv, sender_id: me, body: t }).select("*").then(function (r) {
       $("go").disabled = false;
       if (r.error) { alert(nice(r.error.message)); return; }
-      $("body").value = "";
+      $("body").value = ""; refreshBtn();
       (r.data || []).forEach(addBubble);
     });
   };
 
-  /* ---------- Démarrage ---------- */
-    /* ---------- Voice : lecture ---------- */
+  /* ---------- Voice : lecture ---------- */
   var BARS = 36, currentAudio = null, currentBtn = null;
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>';
   var ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
@@ -530,7 +578,7 @@
   var toastT = null;
   function toast(t) { var x = $("toast"); x.textContent = t; x.className = ""; clearTimeout(toastT); toastT = setTimeout(function () { x.className = "hidden"; }, 2200); }
   var go = $("go"), recBox = $("rec"), cv = $("rec-cv"), cx = cv.getContext("2d");
-  var R = null;
+  var R = null; /* session d'enregistrement en cours */
 
   function refreshBtn() {
     var typed = ($("body").value || "").trim().length > 0;
@@ -569,7 +617,7 @@
     if (R.ms >= 5 * 60 * 1000) { finish(true); return; }
     R.raf = requestAnimationFrame(tick);
   }
-  function setUI(state) {
+  function setUI(state) { /* state: idle | hold | lock */
     var holding = state === "hold", locked = state === "lock", idle = state === "idle";
     recBox.className = idle ? "hidden" : (R && R.paused ? "pause" : "");
     $("body").style.display = idle ? "" : "none";
@@ -675,8 +723,8 @@
   }
 
   go.addEventListener("pointerdown", function (ev) {
-    if (($("body").value || "").trim()) return;
-    if (R && R.state === "lock") { ev.preventDefault(); finish(true); return; }
+    if (($("body").value || "").trim()) return;   /* texte écrit : bouton envoyer normal */
+    if (R && R.state === "lock") { ev.preventDefault(); finish(true); return; } /* verrouillé : le rond envoie */
     ev.preventDefault(); startRec(ev);
   });
   go.addEventListener("pointermove", moveRec);
@@ -691,9 +739,12 @@
     if (!R.paused) { R.rec.pause(); R.paused = true; R.acc = R.ms; recBox.className = "pause"; ic.innerHTML = '<path d="M7 4v16l13-8z"/>'; }
     else { R.rec.resume(); R.paused = false; R.t0 = performance.now(); recBox.className = ""; ic.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'; }
   };
+  /* sortie du chat : on coupe tout */
   var oldBack = $("back").onclick;
   $("back").onclick = function () { cancelRec(); if (currentAudio) currentAudio.pause(); oldBack(); };
   refreshBtn();
+
+  /* ---------- Démarrage ---------- */
   db.auth.getSession().then(function (s) {
     var sess = s.data && s.data.session;
     if (!sess) { $("guest").className = "card"; return; }
@@ -710,4 +761,4 @@
 </script>
 <script src="ui.js"></script>
 </body>
-          </html>
+            </html>
