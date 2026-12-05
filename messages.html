@@ -132,6 +132,108 @@
   .vo .sp { background:transparent; border:1px solid var(--line); color:var(--text); border-radius:999px; font-size:.7rem; padding:1px 8px; }
   .vo .sp.hidden { display:none; }
   .vo .rep { margin-left:0; }
+
+  /* ===== Discussion plein écran (style messagerie) ===== */
+  body.inchat > header { display:none; }
+  body.inchat main { padding:0; max-width:none; }
+  #chat { position:fixed; inset:0; z-index:30; height:100vh; height:100dvh; max-width:640px; margin:0 auto; display:flex; flex-direction:column; min-height:0; }
+  #chat-head { margin:0; padding:8px 6px; gap:4px; background:rgba(11,11,12,.92); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); position:relative; z-index:50; flex:none; }
+  .hb, .bi { background:none; border:0; color:var(--text); width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; transition:background .15s, color .15s; }
+  .hb:active { background:var(--card); }
+  .hb svg, .bi svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #chat-av .av { width:40px; height:40px; font-size:1.05rem; }
+  .hn { flex:1; min-width:0; padding-left:4px; }
+  #chat-name { display:block; font-size:1.12rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #cmenu { position:absolute; right:8px; top:56px; z-index:80; min-width:210px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px; box-shadow:0 10px 30px rgba(0,0,0,.6); animation:pop .16s ease-out; transform-origin:top right; }
+  #cmenu.hidden { display:none; }
+  #cmenu a, #cmenu button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--text); font-size:1rem; padding:12px 14px; border-radius:10px; text-decoration:none; }
+  #cmenu a:active, #cmenu button:active { background:#1f2224; }
+  @keyframes pop { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:none; } }
+  #bubbles { padding:10px 12px 6px; gap:4px; min-height:0; }
+  .dchip { align-self:center; background:rgba(0,0,0,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); color:var(--muted); font-size:.8rem; padding:3px 12px; border-radius:99px; margin:8px 0 4px; }
+  .b { position:relative; align-self:flex-start; max-width:82%; padding:7px 10px 6px 12px; border:0; border-radius:16px; border-top-left-radius:5px; background:#1b1d1f; line-height:1.3; font-size:1.02rem; white-space:pre-wrap; word-wrap:break-word; animation:bIn .18s ease-out; }
+  @keyframes bIn { from { opacity:0; transform:translateY(6px) scale(.97); } to { opacity:1; transform:none; } }
+  .b::before { content:""; position:absolute; top:0; left:-6px; width:10px; height:14px; background:#1b1d1f; clip-path:polygon(100% 0,100% 100%,0 0); }
+  .b.me { align-self:flex-end; background:#14401c; border:0; border-radius:16px; border-top-right-radius:5px; }
+  .b.me::before { left:auto; right:-6px; background:#14401c; clip-path:polygon(0 0,100% 0,0 100%); }
+  .b .meta { float:right; margin:9px 0 -3px 12px; font-size:.7rem; color:rgba(255,255,255,.6); display:inline-flex; align-items:center; gap:3px; position:relative; top:2px; white-space:nowrap; }
+  .tk { display:inline-flex; }
+  .tk svg { width:17px; height:17px; fill:none; stroke:#8e979c; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .tk.rd svg { stroke:var(--neon); }
+  .b .act { display:none; clear:both; padding-top:6px; }
+  .b.sel .act { display:block; }
+  .b .act button { background:none; border:0; color:var(--muted); font-size:.78rem; text-decoration:underline; padding:2px 0; }
+  .b.big { background:none; padding:2px 0; font-size:3rem; line-height:1.15; display:flex; flex-direction:column; }
+  .b.big::before { display:none; }
+  .b.big.me { align-items:flex-end; }
+  .b.big .meta { float:none; margin:2px 0 0; background:rgba(0,0,0,.55); border-radius:99px; padding:1px 8px; top:0; }
+  .b.vo { max-width:86%; }
+  .vo .wv i { background:rgba(255,255,255,.22); }
+  .vo .wv i.on { background:var(--neon); }
+  .b.vo .mt .tk { margin-left:2px; }
+  #send { margin:0; padding:6px 8px 10px; gap:8px; flex:none; position:relative; align-items:center; }
+  #bar { flex:1; min-width:0; height:48px; display:flex; align-items:center; background:rgba(22,23,24,.95); border:1px solid var(--line); border-radius:999px; padding:0 4px; transition:border-color .2s; }
+  #bar:focus-within { border-color:rgba(57,255,20,.5); }
+  #bar input { flex:1; min-width:0; width:auto; height:100%; border:0; background:transparent; padding:0 6px; font-size:1.05rem; border-radius:0; box-shadow:none; }
+  #bar .bi { color:var(--muted); }
+  #bar .bi:active { color:var(--neon); }
+  #emo { flex:none; height:300px; background:rgba(15,16,17,.97); border-top:1px solid var(--line); display:flex; flex-direction:column; animation:up .2s ease-out; }
+  @keyframes up { from { transform:translateY(30px); opacity:0; } to { transform:none; opacity:1; } }
+  #emo.hidden { display:none; }
+  #emo .eq { display:flex; gap:8px; overflow-x:auto; padding:10px 10px 4px; flex:none; scrollbar-width:none; }
+  #emo .eq button { flex:none; background:#12331a; color:var(--neon); border:1px solid rgba(57,255,20,.35); border-radius:99px; padding:6px 12px; font-size:.9rem; font-weight:700; }
+  #emo .eq button:active { background:var(--neon); color:#000; }
+  #emo .eg { flex:1; display:grid; grid-template-columns:repeat(8,1fr); align-content:start; overflow-y:auto; padding:4px 6px; min-height:0; }
+  #emo .eg button { background:none; border:0; font-size:1.65rem; padding:6px 0; border-radius:10px; line-height:1.2; }
+  #emo .eg button:active { background:#1f2224; transform:scale(1.2); }
+  #emo .et { display:flex; flex:none; border-top:1px solid var(--line); }
+  #emo .et button { flex:1; background:none; border:0; font-size:1.4rem; padding:9px 0; border-bottom:3px solid transparent; }
+  #emo .et button.on { border-bottom-color:var(--neon); background:rgba(57,255,20,.06); }
+  #rpbox { position:fixed; left:0; right:0; bottom:0; z-index:80; max-width:640px; margin:0 auto; border-radius:20px 20px 0 0; max-height:85vh; overflow:auto; }
+  body.emoopen #budy-fond-btn, body.emoopen .bv-b { display:none !important; }
+  #toast { bottom:150px; }
+
+  /* ===== Finitions v5 : vocaux fins + animations ===== */
+  .b.vo { min-width:0; width:228px; max-width:78%; padding:5px 10px 4px 6px; gap:8px; border-radius:18px; border-top-left-radius:6px; }
+  .b.vo.me { border-top-right-radius:6px; border-top-left-radius:18px; }
+  .vo .pl { width:30px; height:30px; background:linear-gradient(145deg,#59ff3a,#2fd90f); box-shadow:0 0 0 0 rgba(57,255,20,.0); transition:transform .15s, box-shadow .2s; }
+  .vo .pl:active { transform:scale(.88); }
+  .vo .pl svg { width:12px; height:12px; }
+  .b.vo.playing .pl { animation:plPulse 1.4s ease-out infinite; }
+  @keyframes plPulse { 0% { box-shadow:0 0 0 0 rgba(57,255,20,.5); } 100% { box-shadow:0 0 0 10px rgba(57,255,20,0); } }
+  .vo .wv { height:20px; gap:2px; cursor:pointer; touch-action:none; }
+  .vo .wv i { flex:none; width:2px; min-width:0; border-radius:2px; background:rgba(255,255,255,.2); transition:background .18s, transform .18s; transform-origin:center; }
+  .vo .wv i.on { background:var(--neon); }
+  .b.vo.playing .wv i.on:last-of-type, .b.vo.playing .wv i.cur { transform:scaleY(1.25); box-shadow:0 0 6px rgba(57,255,20,.8); }
+  .vo .mt { font-size:.66rem; margin-top:0; line-height:1.1; }
+  .vo .mt .tk svg { width:14px; height:14px; }
+  .vo .sp { font-size:.62rem; padding:0 6px; line-height:1.4; }
+  .b.vo .mid { padding-top:1px; }
+  /* bulles texte : plus fines, un peu de relief */
+  .b { padding:6px 10px 5px 12px; font-size:1rem; box-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .b.me { background:linear-gradient(160deg,#1a5226,#12361a); box-shadow:0 1px 8px rgba(57,255,20,.08); }
+  .b.me::before { background:#1a5226; }
+  .b.vo.me { background:linear-gradient(160deg,#1a5226,#12361a); }
+  .b.vo.me::before { background:#1a5226; }
+  .b.big, .b.big.me { box-shadow:none; background:none; }
+  .b.big::before { display:none !important; }
+  .dchip { box-shadow:0 1px 6px rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.05); }
+  /* en-tête : fine ligne néon */
+  #chat-head { border-bottom:1px solid rgba(57,255,20,.22); box-shadow:0 2px 14px rgba(57,255,20,.06); }
+  #chat-av .av { border:1.5px solid rgba(57,255,20,.6); box-shadow:0 0 8px rgba(57,255,20,.25); }
+  .hb:active { background:rgba(57,255,20,.12); color:var(--neon); transform:scale(.92); }
+  /* barre du bas */
+  #bar { background:rgba(24,26,27,.96); box-shadow:0 2px 12px rgba(0,0,0,.4); }
+  #bar:focus-within { border-color:rgba(57,255,20,.6); box-shadow:0 0 0 3px rgba(57,255,20,.1), 0 2px 12px rgba(0,0,0,.4); }
+  #go.round { background:linear-gradient(145deg,#59ff3a,#2fd90f); box-shadow:0 0 14px rgba(57,255,20,.35); }
+  #go.round:active { transform:scale(.9); }
+  #go.round svg { animation:icoIn .2s ease-out; }
+  @keyframes icoIn { from { transform:scale(.5) rotate(-30deg); opacity:0; } to { transform:none; opacity:1; } }
+  #emo .eq button { transition:transform .12s, background .15s; }
+  #emo .eq button:active { transform:scale(.94); }
+  #emo .eg button { transition:transform .12s; }
+  #emo .soon { grid-column:1/-1; text-align:center; color:var(--muted); padding:30px 12px; font-size:.95rem; }
+  #emo .soon b { display:block; color:var(--neon); font-size:1.05rem; margin-bottom:6px; }
 </style>
 </head>
 <body>
@@ -188,9 +290,17 @@
 
     <div id="chat" class="hidden">
       <div id="chat-head">
-        <button class="btn sec" id="back" type="button" data-i="back">← Retour</button>
-        <span id="chat-name"></span>
-        <button class="btn no" id="rp-user" type="button" data-i="shield">Signaler</button>
+        <button class="hb" id="back" type="button" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+        <div id="chat-av"></div>
+        <div class="hn"><span id="chat-name"></span></div>
+        <button class="hb" id="h-video" type="button" aria-label="Appel vidéo"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10.5 6-3.5v10l-6-3.5"/></svg></button>
+        <button class="hb" id="h-call" type="button" aria-label="Appel audio"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+        <button class="hb" id="h-menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        <div id="cmenu" class="hidden">
+          <button type="button" id="m-report">Signaler cette personne</button>
+          <a href="appels.html">Historique des appels</a>
+          <a href="contact.html">Mes contacts</a>
+        </div>
       </div>
       <div id="rpbox" class="hidden">
         <b>Signaler à l'équipe</b>
@@ -217,7 +327,12 @@
       </div>
       <div id="bubbles"></div>
       <form id="send">
-        <input id="body" maxlength="1000" placeholder="Écris un message..." autocomplete="off">
+        <div id="bar">
+          <button type="button" class="bi" id="b-emo" aria-label="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button>
+          <input id="body" maxlength="1000" placeholder="Message" autocomplete="off">
+          <button type="button" class="bi" id="b-clip" aria-label="Joindre"><svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+          <button type="button" class="bi" id="b-cam" aria-label="Photo"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        </div>
         <div id="rec" class="hidden">
           <button type="button" class="r-del" id="rec-del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
           <span class="rdot"></span><span class="tm" id="rec-tm">0:00</span>
@@ -234,6 +349,7 @@
           <svg class="i-send-ic" viewBox="0 0 24 24" style="display:none"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </button>
       </form>
+      <div id="emo" class="hidden"></div>
       <div id="toast" class="hidden"></div>
     </div>
   </div>
@@ -425,17 +541,40 @@
   }
 
   /* ---------- Chat ---------- */
+  var lastDay = "", ticksById = {}, BIG;
+  try { BIG = new RegExp("^(?:\\p{Extended_Pictographic}[\\uFE0F\\u200D\\u{1F3FB}-\\u{1F3FF}]*){1,3}$", "u"); } catch (e) { BIG = /^$/; }
+  function dayLabel(d) {
+    var x = new Date(d), n = new Date();
+    var diff = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(x.getFullYear(), x.getMonth(), x.getDate())) / 86400000);
+    return diff <= 0 ? "Aujourd\u2019hui" : diff === 1 ? "Hier" : x.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: diff > 300 ? "numeric" : undefined });
+  }
+  function addDay(d) {
+    var k = new Date(d).toDateString();
+    if (k === lastDay) return; lastDay = k;
+    $("bubbles").appendChild(el("div", "dchip", dayLabel(d)));
+  }
+  function tickEl(m) {
+    var t = el("span", "tk" + (m.read_at ? " rd" : ""));
+    t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M1.5 13l4.5 4.5L16 7"/><path d="M9.5 16.5l1 1L22 6"/></svg>';
+    ticksById[m.id] = t; return t;
+  }
   function addBubble(m) {
     if (shown[m.id]) return; shown[m.id] = 1;
+    addDay(m.created_at);
     if (m.audio_url) { addVoice(m); return; }
-    var b = el("div", "b" + (m.sender_id === me ? " me" : ""), m.body);
-    var sm = el("small", null, hhmm(m.created_at));
-    if (m.sender_id !== me) {
-      var rb = el("button", "rep", "Signaler"); rb.type = "button";
-      rb.onclick = function () { openReport(m.id, m.body); };
-      sm.appendChild(rb);
+    var mine = m.sender_id === me, txt = m.body || "";
+    var big = BIG.test(txt.trim());
+    var b = el("div", "b" + (mine ? " me" : "") + (big ? " big" : ""));
+    b.appendChild(el("span", "tx", txt));
+    var mt = el("span", "meta"); mt.appendChild(el("span", null, hhmm(m.created_at)));
+    if (mine) mt.appendChild(tickEl(m));
+    b.appendChild(mt);
+    if (!mine) {
+      var ac = el("div", "act"), rb = el("button", null, "Signaler ce message"); rb.type = "button";
+      rb.onclick = function (e) { e.stopPropagation(); openReport(m.id, m.body); };
+      ac.appendChild(rb); b.appendChild(ac);
+      b.onclick = function () { b.classList.toggle("sel"); };
     }
-    b.appendChild(sm);
     var box = $("bubbles"); box.appendChild(b); box.scrollTop = box.scrollHeight;
   }
   /* ---------- WhatsApp et appels (numéro partagé volontairement) ---------- */
@@ -491,7 +630,16 @@
     $("rpbox").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function closeReport() { $("rpbox").className = "hidden"; reportMsg = null; }
-  $("rp-user").onclick = function () { openReport(null, ""); };
+  $("h-menu").onclick = function (e) { e.stopPropagation(); $("cmenu").className = $("cmenu").className.indexOf("hidden") > -1 ? "" : "hidden"; };
+  document.addEventListener("click", function () { $("cmenu").className = "hidden"; });
+  $("m-report").onclick = function () { openReport(null, ""); };
+  function ring(kind) {
+    var name = $("chat-name").textContent;
+    if (typeof window.budyStartCall === "function") window.budyStartCall({ id: currentOther, name: name, kind: kind });
+    else toast("Les appels en direct arrivent bientôt.");
+  }
+  $("h-video").onclick = function () { ring("video"); };
+  $("h-call").onclick = function () { ring("audio"); };
   $("rp-cancel").onclick = closeReport;
   $("rp-send").onclick = function () {
     if (!currentOther) return;
@@ -514,8 +662,11 @@
   function openChat(convId, name, otherId) {
     currentConv = convId; shown = {}; currentOther = otherId || null; closeReport();
     $("list-view").className = "hidden"; $("chat").className = "";
+    document.body.classList.add("inchat"); lastDay = ""; ticksById = {};
     $("chat-name").textContent = name; $("bubbles").textContent = "";
-    loadCallBar();
+    var cav = $("chat-av"); cav.textContent = "";
+    var hit = liste.filter(function (c) { return c.id === otherId; })[0];
+    cav.appendChild(avatar(name, hit && hit.avatar));
     db.from("messages").select("*").eq("conversation_id", convId)
       .order("created_at", { ascending: true }).limit(200).then(function (r) {
         (r.data || []).forEach(addBubble);
@@ -525,6 +676,8 @@
     channel = db.channel("conv-" + convId)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "conversation_id=eq." + convId },
         function (p) { addBubble(p.new); if (p.new.sender_id !== me) db.rpc("mark_read", { p_conv: convId }).then(function () {}); })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: "conversation_id=eq." + convId },
+        function (p) { var t = ticksById[p.new.id]; if (t && p.new.read_at) t.className = "tk rd"; })
       .subscribe();
   }
   $("back").onclick = function () {
@@ -562,7 +715,7 @@
     peaksOf(m).forEach(function (v) { var i = document.createElement("i"); i.style.height = Math.max(12, Math.min(100, v * 100)) + "%"; wv.appendChild(i); bars.push(i); });
     var mt = el("div", "mt"), dur = el("span", null, mmss(total));
     var sp = el("button", "sp hidden", "1×"); sp.type = "button";
-    var meta = el("span", null, hhmm(m.created_at));
+    var meta = el("span", null, hhmm(m.created_at)); if (mine) meta.appendChild(tickEl(m));
     var right = el("span"); right.style.display = "flex"; right.style.gap = "6px"; right.style.alignItems = "center";
     right.appendChild(sp); right.appendChild(meta);
     if (!mine) { var rb = el("button", "rep", "Signaler"); rb.type = "button"; rb.onclick = function () { openReport(m.id, "Message vocal"); }; right.appendChild(rb); }
@@ -570,10 +723,16 @@
     mid.appendChild(wv); mid.appendChild(mt); b.appendChild(pl); b.appendChild(mid);
 
     var au = null, rates = [1, 1.5, 2], ri = 0;
-    function paint(ratio) { var n = Math.round(ratio * bars.length); bars.forEach(function (x, k) { x.className = k < n ? "on" : ""; }); }
+    function paint(ratio) { var n = Math.round(ratio * bars.length); bars.forEach(function (x, k) { x.className = k < n ? (k === n - 1 ? "on cur" : "on") : ""; }); }
+    wv.onclick = function (e) {
+      var r = wv.getBoundingClientRect(), ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      if (!au) { pl.onclick(); }
+      var go2 = function () { var t = total || (au.duration && isFinite(au.duration) ? au.duration * 1000 : 0); if (t) { au.currentTime = ratio * t / 1000; paint(ratio); } };
+      if (au) { if (au.readyState > 0) go2(); else au.addEventListener("loadedmetadata", go2, { once: true }); }
+    };
     function stop(reset) {
       if (au) au.pause();
-      pl.innerHTML = ICON_PLAY; sp.className = "sp hidden";
+      pl.innerHTML = ICON_PLAY; sp.className = "sp hidden"; b.classList.remove("playing");
       if (reset) { paint(0); dur.textContent = mmss(total); if (au) au.currentTime = 0; }
     }
     pl.onclick = function () {
@@ -590,7 +749,7 @@
       }
       au.playbackRate = rates[ri];
       var pr = au.play(); if (pr && pr.catch) pr.catch(function () { stop(true); toast("Lecture impossible."); });
-      pl.innerHTML = ICON_PAUSE; sp.className = "sp";
+      pl.innerHTML = ICON_PAUSE; sp.className = "sp"; b.classList.add("playing");
       currentAudio = au; currentBtn = function () { stop(false); };
     };
     sp.onclick = function () { ri = (ri + 1) % rates.length; sp.textContent = rates[ri] + "×"; if (au) au.playbackRate = rates[ri]; };
@@ -607,6 +766,7 @@
     var typed = ($("body").value || "").trim().length > 0;
     go.querySelector(".i-mic").style.display = typed ? "none" : "";
     go.querySelector(".i-send-ic").style.display = typed ? "" : "none";
+    $("b-cam").style.display = typed ? "none" : "";
   }
   $("body").addEventListener("input", refreshBtn);
 
@@ -646,7 +806,7 @@
   function setUI(state) { /* state: idle | hold | lock */
     var holding = state === "hold", locked = state === "lock", idle = state === "idle";
     recBox.className = idle ? "hidden" : (locked ? "lock" : "hold") + (R && R.paused ? " pause" : "");
-    $("body").style.display = idle ? "" : "none";
+    $("bar").style.display = idle ? "" : "none";
     $("lockpill").className = holding ? "" : "hidden";
     go.className = "btn round" + (holding ? " rec" : "");
     go.style.display = locked ? "none" : "";
@@ -767,9 +927,45 @@
     else { R.rec.resume(); R.paused = false; R.t0 = performance.now(); ic.innerHTML = '<rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/>'; tx.textContent = "Pause"; }
     recBox.classList.toggle("pause", R.paused);
   };
+
+  /* ---------- Emoji (thème gamer / Free Fire) ---------- */
+  var EMO = [
+    ["🔥", ["🔥","💀","☠️","🎯","🔫","💥","⚡","👑","🏆","🥇","🪂","🎖️","🩸","🛡️","💣","🗡️","🧨","🎒","🚑","🩹","🧟","🥷","🦾","🎧","🕹️","🎮","📢","💎","🪙","💰","🐺","🦅","🐍","🐉","🦁","🏹","⚔️","🚁","🏍️","🚗","🌪️","❄️","🌋","🔪","🪖","🧠","👁️","🫡"]],
+    ["😀", ["😀","😃","😄","😁","😆","😅","🤣","😂","🙂","😉","😊","😇","🥰","😍","🤩","😘","😋","😛","😜","🤪","😎","🤓","🥳","😏","😒","🙄","😬","😮","😲","🥺","😢","😭","😤","😡","🤬","😱","😨","😴","🤔","🫠","🤫","🤭","😈","👻","🤡","💩","🤖","👽"]],
+    ["👍", ["👍","👎","👊","✊","🤝","🙌","👏","🙏","💪","🫶","🤞","✌️","🤟","🤘","👌","🤌","☝️","👇","👈","👉","🖕","🫵","✍️","💅","🧏","👀","👅","🫦"]],
+    ["❤️", ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❤️‍🔥","💕","💞","💓","💗","💖","💘","💝","💯","✨","⭐","🌟","🎉","🎊","🍀","🌹","🇭🇹","🏁"]]
+  ];
+  var QUICK = ["BOOYAH! 🔥", "GG 🏆", "On joue ? 🎮", "Rush ! 💥", "Squad ? 👥", "Bien joué 👏", "Heal ! 🩹", "Camp ici 🎯"];
+  var emoTab = 0;
+  function insertText(t) {
+    var i = $("body"), a = i.selectionStart == null ? i.value.length : i.selectionStart, b = i.selectionEnd == null ? a : i.selectionEnd;
+    if ((i.value + t).length > 1000) return;
+    i.value = i.value.slice(0, a) + t + i.value.slice(b);
+    var p = a + t.length; try { i.setSelectionRange(p, p); } catch (e) {}
+    refreshBtn();
+  }
+  function buildEmo() {
+    var box = $("emo"); box.textContent = "";
+    var eq = el("div", "eq");
+    QUICK.forEach(function (q) { var b = el("button", null, q); b.type = "button"; b.onclick = function () { insertText(q + " "); }; eq.appendChild(b); });
+    var eg = el("div", "eg");
+    if (emoTab === EMO.length) { var so = el("div", "soon"); so.appendChild(el("b", null, "Emojis Budy Play")); so.appendChild(document.createTextNode("Notre propre pack arrive bientôt.")); eg.appendChild(so); }
+    else EMO[emoTab][1].forEach(function (e) { var b = el("button", null, e); b.type = "button"; b.onclick = function () { insertText(e); }; eg.appendChild(b); });
+    var et = el("div", "et");
+    EMO.forEach(function (c, k) { var b = el("button", k === emoTab ? "on" : "", c[0]); b.type = "button"; b.onclick = function () { emoTab = k; buildEmo(); }; et.appendChild(b); });
+    var bt = el("button", emoTab === EMO.length ? "on" : "", "B"); bt.type = "button"; bt.style.cssText = "font-weight:800;color:var(--neon)"; bt.onclick = function () { emoTab = EMO.length; buildEmo(); }; et.appendChild(bt);
+    box.appendChild(eq); box.appendChild(eg); box.appendChild(et);
+  }
+  function openEmo() { buildEmo(); $("emo").className = ""; document.body.classList.add("emoopen"); $("body").blur(); }
+  function closeEmo() { $("emo").className = "hidden"; document.body.classList.remove("emoopen"); }
+  $("b-emo").onclick = function () { if ($("emo").className.indexOf("hidden") > -1) openEmo(); else { closeEmo(); $("body").focus(); } };
+  $("body").addEventListener("focus", closeEmo);
+  $("b-clip").onclick = function () { toast("Envoyer des fichiers arrive bientôt."); };
+  $("b-cam").onclick = function () { toast("Envoyer des photos arrive bientôt."); };
+
   /* sortie du chat : on coupe tout */
   var oldBack = $("back").onclick;
-  $("back").onclick = function () { cancelRec(); if (currentAudio) currentAudio.pause(); oldBack(); };
+  $("back").onclick = function () { cancelRec(); if (currentAudio) currentAudio.pause(); closeEmo(); $("cmenu").className = "hidden"; document.body.classList.remove("inchat"); oldBack(); };
   refreshBtn();
 
   /* ---------- Démarrage ---------- */
@@ -789,4 +985,4 @@
 </script>
 <script src="ui.js"></script>
 </body>
-</html>
+  </html>
