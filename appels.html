@@ -3,77 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhatsApp et appels - Budy Play</title>
+<title>Appels - Budy Play</title>
 <style>
-  :root { --bg:#0b0b0c; --card:#161718; --line:#26282a; --neon:#39ff14; --text:#fff; --muted:#9a9ea3; --err:#ff5a5a; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; line-height:1.4; }
+  :root { --bg:#0b0b0c; --card:#161718; --line:#26282a; --neon:#39ff14; --text:#fff; --muted:#9a9ea3; --err:#ff5a5a; --soft:#1f2224; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; line-height:1.4; padding-bottom:96px; }
   header { padding:16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
   header a { color:var(--text); text-decoration:none; font-size:1.4rem; font-weight:800; }
   header a span { color:var(--neon); }
   header a.s { font-size:.95rem; font-weight:600; color:var(--muted); }
-  main { max-width:520px; margin:0 auto; padding:16px 16px 40px; }
-  h1 { font-size:1.5rem; margin-bottom:12px; }
-  h2 { font-size:1.05rem; margin-bottom:10px; color:var(--neon); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
-  .btn { padding:10px 14px; border:0; border-radius:10px; background:var(--neon); color:#000; font-weight:700; font-size:.95rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
-  .btn.no { background:transparent; border:1px solid var(--err); color:var(--err); }
-  .btn:disabled { opacity:.5; }
-  .hidden { display:none; }
-  input { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0b0b0c; color:var(--text); font-size:1rem; margin:8px 0; }
-  input:focus { outline:none; border-color:var(--neon); }
-  p { margin-bottom:8px; }
-  .note { color:var(--muted); font-size:.85rem; }
-  #msg { min-height:1.2em; font-size:.95rem; margin-top:8px; }
-  .err { color:var(--err); } .ok { color:var(--neon); }
-  .num { font-size:1.2rem; font-weight:800; color:var(--neon); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  main { max-width:520px; margin:0 auto; padding:8px 16px 24px; }
+  .hidden { display:none !important; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:16px 0; }
+  .btn { padding:10px 14px; border:0; border-radius:10px; background:var(--neon); color:#000; font-weight:700; font-size:.95rem; text-decoration:none; display:inline-flex; align-items:center; }
+  svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* Titre */
+  .top { display:flex; align-items:center; justify-content:space-between; padding:12px 0 6px; }
+  .top h1 { font-size:1.9rem; font-weight:700; }
+  .ib { background:none; border:0; color:var(--text); width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .ib:active { background:var(--soft); }
+  .ib svg { width:24px; height:24px; }
+  #sbox { margin:4px 0 8px; }
+  #sbox input { width:100%; padding:12px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:1rem; }
+  #sbox input:focus { outline:none; border-color:var(--neon); }
+
+  /* 4 actions rapides */
+  .acts { display:flex; justify-content:space-between; padding:14px 0 6px; }
+  .act { flex:1; background:none; border:0; color:var(--text); display:flex; flex-direction:column; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); }
+  .act .c { width:60px; height:60px; border-radius:50%; background:var(--soft); display:flex; align-items:center; justify-content:center; color:var(--text); border:1px solid var(--line); }
+  .act:active .c { border-color:var(--neon); color:var(--neon); }
+  .act .c svg { width:26px; height:26px; }
+
+  h2.t { font-size:1.35rem; font-weight:700; margin:22px 0 4px; }
+  .sep { color:var(--muted); font-size:.85rem; padding:14px 0 2px; }
+
+  /* Lignes d'appel */
+  .r { display:flex; align-items:center; gap:14px; padding:11px 0; cursor:pointer; }
+  .r:active { background:rgba(57,255,20,.05); }
+  .av { width:52px; height:52px; border-radius:50%; flex:none; object-fit:cover; background:#12331a; border:1px solid var(--line); color:var(--neon); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem; }
+  .mid { flex:1; min-width:0; }
+  .nm { font-size:1.08rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nm.miss { color:var(--err); }
+  .ln { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.92rem; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ln svg { width:15px; height:15px; flex:none; }
+  .ln svg.miss { color:var(--err); }
+  .ln svg.recv { color:var(--neon); }
+  .go { background:none; border:0; color:var(--text); width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .go svg { width:24px; height:24px; }
+  .go:active { color:var(--neon); }
+  .empty { color:var(--muted); padding:14px 0; }
+
+  /* Bouton flottant */
+  #fab { position:fixed; right:18px; bottom:96px; z-index:60; width:62px; height:62px; border-radius:18px; border:0; background:var(--neon); color:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(57,255,20,.25); }
+  #fab svg { width:28px; height:28px; stroke-width:2.2; }
+  #budy-fond-btn { bottom:170px !important; }
+
+  /* Barre du bas */
+  nav.bar { position:fixed; left:0; right:0; bottom:0; z-index:55; background:var(--bg); border-top:1px solid var(--line); display:flex; padding:8px 4px 12px; }
+  nav.bar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--text); text-decoration:none; font-size:.8rem; }
+  nav.bar a .p { width:60px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; position:relative; }
+  nav.bar a svg { width:24px; height:24px; }
+  nav.bar a.on { font-weight:700; }
+  nav.bar a.on .p { background:#12331a; color:var(--neon); }
+  nav.bar a.on { color:var(--text); }
+
+  /* Fenêtre "Nouvel appel" */
+  #sheet { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; }
+  #sheet .in { width:100%; max-width:520px; margin:0 auto; background:var(--card); border-radius:22px 22px 0 0; border-top:1px solid var(--line); max-height:80vh; display:flex; flex-direction:column; }
+  #sheet .hd { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 6px; }
+  #sheet .hd b { font-size:1.2rem; }
+  #sheet .ls { overflow-y:auto; padding:0 16px 22px; }
+  .vb { display:flex; }
+
+  #toast { position:fixed; left:50%; bottom:170px; transform:translateX(-50%); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:9px 16px; border-radius:999px; font-size:.92rem; z-index:200; max-width:90vw; text-align:center; }
 </style>
 </head>
 <body>
 <header><a href="index.html">Budy <span>Play</span></a><a class="s" href="compte.html">Compte</a></header>
 <main>
   <div id="guest" class="hidden card">
-    <h1>WhatsApp et appels</h1>
-    <p>Connecte-toi pour gérer ton numéro.</p>
+    <h1 style="font-size:1.5rem;margin-bottom:10px">Appels</h1>
+    <p>Connecte-toi pour voir tes appels et tes amis.</p>
     <p style="margin-top:12px"><a class="btn" href="compte.html">Se connecter</a></p>
   </div>
 
   <div id="waiting" class="hidden card">
-    <h1>WhatsApp et appels</h1>
-    <p>Ton compte doit être accepté par l'équipe Budy Play avant d'utiliser cette page.</p>
+    <h1 style="font-size:1.5rem;margin-bottom:10px">Appels</h1>
+    <p>Ton compte doit être accepté par l'équipe Budy Play avant d'utiliser les appels.</p>
     <p style="margin-top:12px"><a class="btn" href="compte.html">Voir mon compte</a></p>
   </div>
 
   <div id="app" class="hidden">
-    <h1>WhatsApp et appels</h1>
+    <div class="top">
+      <h1>Appels</h1>
+      <button class="ib" id="b-search" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+    </div>
+    <div id="sbox" class="hidden"><input id="q" type="search" placeholder="Rechercher un ami..." autocomplete="off"></div>
 
-    <div class="card">
-      <h2>Comment ça marche</h2>
-      <p>1. Tu enregistres ton numéro ici. Il reste privé : personne ne le voit.</p>
-      <p>2. Dans une discussion, tu choisis toi-même de le partager avec cette personne seulement.</p>
-      <p>3. Si une personne partage son numéro avec toi, les boutons WhatsApp et Appeler apparaissent dans votre discussion.</p>
-      <p class="note">Tu peux arrêter le partage à tout moment, ou effacer ton numéro.</p>
+    <div class="acts">
+      <button class="act" id="a-call" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Appeler</button>
+      <button class="act" id="a-group" type="button"><span class="c"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2a4 4 0 0 1 4 3.8v1"/></svg></span>Groupe</button>
+      <button class="act" id="a-id" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span>Budy ID</button>
+      <button class="act" id="a-fav" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>Favoris</button>
     </div>
 
-    <div class="card">
-      <h2>Mon numéro</h2>
-      <p id="cur" class="hidden">Numéro enregistré : <span class="num" id="curnum"></span></p>
-      <form id="form">
-        <input id="num" type="tel" inputmode="tel" maxlength="20" placeholder="Avec l'indicatif, ex : 509 3712 3456" autocomplete="tel">
-        <button class="btn" id="save" type="submit">Enregistrer mon numéro</button>
-      </form>
-      <p class="note" style="margin-top:8px">Écris le numéro avec l'indicatif du pays (pour Haïti : 509 devant le numéro).</p>
-      <p id="msg"></p>
-      <p id="delwrap" class="hidden"><button class="btn no" id="del" type="button">Effacer mon numéro</button></p>
-    </div>
-
-    <div class="card">
-      <p><a class="btn" href="messages.html">Aller aux messages</a></p>
-      <p class="note">Le bouton Appeler ouvre l'application Téléphone de ton appareil. Si ton appareil ne peut pas appeler, utilise WhatsApp.</p>
-    </div>
+    <h2 class="t">Récents</h2>
+    <p id="info" class="empty hidden"></p>
+    <div id="list"></div>
   </div>
 </main>
+
+<button id="fab" class="hidden" type="button" aria-label="Nouvel appel"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/><path d="M19 2v6M16 5h6"/></svg></button>
+
+<div id="sheet" class="hidden"><div class="in">
+  <div class="hd"><b>Nouvel appel</b><button class="ib" id="s-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="ls" id="s-list"></div>
+</div></div>
+
+<nav class="bar">
+  <a href="messages.html"><span class="p"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>Discussions</a>
+  <a href="#" id="n-actus"><span class="p"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/></svg></span>Actus</a>
+  <a href="communaute.html"><span class="p"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2a4 4 0 0 1 4 3.8v1"/></svg></span>Communautés</a>
+  <a href="appels.html" class="on"><span class="p"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Appels</a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -82,52 +135,150 @@
   var cfg = window.BUDY_CONFIG || {};
   var $ = function (id) { return document.getElementById(id); };
   var db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
+  var calls = [], friends = [], favs = [], onlyFav = false;
+  try { favs = JSON.parse(localStorage.getItem("budy_fav_calls") || "[]"); } catch (e) {}
 
-  function say(t, ok) { var e = $("msg"); e.textContent = t || ""; e.className = ok ? "ok" : "err"; }
-  function show(n) {
-    $("cur").className = n ? "" : "hidden";
-    $("delwrap").className = n ? "" : "hidden";
-    $("curnum").textContent = n ? "+" + n : "";
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function svg(path, cls) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); if (cls) s.setAttribute("class", cls); s.innerHTML = path; return s; }
+  var P_OUT = '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>';
+  var P_IN = '<path d="M17 7 7 17"/><path d="M16 17H7V8"/>';
+  var P_PHONE = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>';
+  var P_VIDEO = '<rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10.5 6-3.5v10l-6-3.5"/>';
+
+  var tt = null;
+  function toast(t) { var x = $("toast"); if (!x) { x = el("div"); x.id = "toast"; document.body.appendChild(x); } x.textContent = t; x.className = ""; clearTimeout(tt); tt = setTimeout(function () { x.className = "hidden"; }, 2400); }
+
+  function hhmm(d) { return new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+  function quand(d) {
+    var x = new Date(d), n = new Date();
+    var j0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), j1 = new Date(x.getFullYear(), x.getMonth(), x.getDate());
+    var diff = Math.round((j0 - j1) / 86400000);
+    var jour = diff <= 0 ? "Aujourd'hui" : diff === 1 ? "Hier" : x.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    return jour + ", " + hhmm(d);
   }
+  function avatar(name, url) {
+    var lettre = (name || "?").charAt(0).toUpperCase();
+    function rond() { return el("div", "av", lettre); }
+    if (!url) return rond();
+    var im = el("img", "av"); im.alt = ""; im.loading = "lazy"; im.src = url;
+    im.onerror = function () { if (im.parentNode) im.parentNode.replaceChild(rond(), im); };
+    return im;
+  }
+
+  /* Lance un appel : branché à l'étape suivante (WebRTC). */
+  function startCall(id, name, kind) {
+    if (typeof window.budyStartCall === "function") window.budyStartCall({ id: id, name: name, kind: kind });
+    else toast("Les appels en direct arrivent bientôt.");
+  }
+
+  /* Regroupe les appels consécutifs identiques (comme WhatsApp : "Nom (2)") */
+  function grouper(rows) {
+    var out = [];
+    rows.forEach(function (c) {
+      var last = out[out.length - 1];
+      var jour = new Date(c.started_at).toDateString();
+      if (last && last.other_id === c.other_id && last.direction === c.direction && last.status === c.status && last.kind === c.kind && last.jour === jour) { last.n++; return; }
+      var g = {}; for (var k in c) g[k] = c[k]; g.n = 1; g.jour = jour; out.push(g);
+    });
+    return out;
+  }
+
+  function row(opts) {
+    var r = el("div", "r");
+    r.appendChild(avatar(opts.name, opts.avatar));
+    var mid = el("div", "mid");
+    mid.appendChild(el("div", "nm" + (opts.miss ? " miss" : ""), opts.name + (opts.n > 1 ? " (" + opts.n + ")" : "")));
+    var ln = el("div", "ln");
+    if (opts.dir) ln.appendChild(svg(opts.dir === "out" ? P_OUT : P_IN, opts.miss ? "miss" : (opts.dir === "in" ? "recv" : "")));
+    ln.appendChild(el("span", null, opts.line));
+    mid.appendChild(ln); r.appendChild(mid);
+    var g = el("button", "go"); g.type = "button"; g.setAttribute("aria-label", "Appeler");
+    g.appendChild(svg(opts.kind === "video" ? P_VIDEO : P_PHONE));
+    g.onclick = function (e) { e.stopPropagation(); startCall(opts.id, opts.name, opts.kind || "audio"); };
+    r.appendChild(g);
+    r.onclick = function () { startCall(opts.id, opts.name, opts.kind || "audio"); };
+    return r;
+  }
+
+  function dessiner() {
+    var box = $("list"), info = $("info"), q = ($("q").value || "").trim().toLowerCase();
+    box.textContent = ""; info.className = "empty hidden";
+    function ok(name, id) { if (onlyFav && favs.indexOf(id) < 0) return false; return !q || String(name).toLowerCase().indexOf(q) > -1; }
+    var rec = grouper(calls).filter(function (c) { return ok(c.other_username, c.other_id); });
+    var vus = {}; calls.forEach(function (c) { vus[c.other_id] = 1; });
+    var autres = friends.filter(function (f) { return !vus[f.other_id] && ok(f.other_username, f.other_id); });
+    rec.forEach(function (c) {
+      var miss = c.direction === "in" && (c.status === "missed" || c.status === "declined");
+      box.appendChild(row({ id: c.other_id, name: c.other_username, avatar: c.other_avatar, n: c.n, miss: miss, dir: c.direction, kind: c.kind, line: quand(c.started_at) }));
+    });
+    if (autres.length) {
+      box.appendChild(el("div", "sep", rec.length ? "Tes amis" : "Appuie sur un ami pour l'appeler"));
+      autres.forEach(function (f) { box.appendChild(row({ id: f.other_id, name: f.other_username, avatar: f.avatar, kind: "audio", line: "Aucun appel pour le moment" })); });
+    }
+    if (!rec.length && !autres.length) {
+      info.textContent = onlyFav ? "Aucun favori." : q ? "Personne ne correspond." : "Aucun ami pour le moment. Ajoute des amis dans Messages, puis appelle-les ici.";
+      info.className = "empty";
+    }
+  }
+
   function load() {
-    db.rpc("my_phone").then(function (r) { show(r.error ? null : r.data); });
+    Promise.all([db.rpc("my_calls", { p_limit: 100 }), db.rpc("my_friends")]).then(function (res) {
+      calls = res[0].error ? [] : (res[0].data || []);
+      friends = (res[1].data || []).filter(function (x) { return x.status === "accepted"; });
+      friends.sort(function (a, b) { return String(a.other_username).localeCompare(String(b.other_username)); });
+      dessiner();
+      var ids = friends.map(function (f) { return f.other_id; });
+      if (!ids.length) return;
+      db.from("profiles").select("id,avatar_url").in("id", ids).then(function (r) {
+        if (r.error || !Array.isArray(r.data)) return;
+        var m = {}; r.data.forEach(function (p) { m[p.id] = p.avatar_url; });
+        friends.forEach(function (f) { f.avatar = m[f.other_id] || null; });
+        dessiner();
+      });
+    });
   }
 
-  $("form").onsubmit = function (e) {
-    e.preventDefault();
-    var digits = $("num").value.replace(/\D/g, "");
-    if (digits.length < 8) { say("Numéro trop court."); return; }
-    if (digits.length === 8) { say("Ajoute l'indicatif du pays devant (Haïti : 509)."); return; }
-    $("save").disabled = true; say("");
-    db.rpc("set_my_phone", { p_number: digits }).then(function (r) {
-      $("save").disabled = false;
-      if (r.error) { say("Impossible pour le moment."); return; }
-      var d = r.data || {};
-      if (!d.ok) {
-        say(d.reason === "format" ? "Numéro invalide (8 à 15 chiffres, avec l'indicatif)." :
-            d.reason === "pending" ? "Ton compte doit d'abord être accepté." : "Connecte-toi d'abord.");
-        return;
-      }
-      $("num").value = ""; say("Numéro enregistré. Il reste privé.", true); load();
+  /* Fenêtre "Nouvel appel" */
+  function openSheet() {
+    var box = $("s-list"); box.textContent = "";
+    if (!friends.length) box.appendChild(el("p", "empty", "Aucun ami pour le moment. Ajoute des amis dans Messages."));
+    friends.forEach(function (f) {
+      var r = el("div", "r");
+      r.appendChild(avatar(f.other_username, f.avatar));
+      var mid = el("div", "mid"); mid.appendChild(el("div", "nm", f.other_username)); mid.appendChild(el("div", "ln", "#" + f.other_budy_id)); r.appendChild(mid);
+      var vb = el("div", "vb");
+      var a = el("button", "go"); a.type = "button"; a.setAttribute("aria-label", "Appel audio"); a.appendChild(svg(P_PHONE));
+      var v = el("button", "go"); v.type = "button"; v.setAttribute("aria-label", "Appel vidéo"); v.appendChild(svg(P_VIDEO));
+      a.onclick = function () { closeSheet(); startCall(f.other_id, f.other_username, "audio"); };
+      v.onclick = function () { closeSheet(); startCall(f.other_id, f.other_username, "video"); };
+      vb.appendChild(a); vb.appendChild(v); r.appendChild(vb); box.appendChild(r);
     });
-  };
+    $("sheet").className = "";
+  }
+  function closeSheet() { $("sheet").className = "hidden"; }
+  $("fab").onclick = openSheet; $("a-call").onclick = openSheet; $("s-close").onclick = closeSheet;
+  $("sheet").onclick = function (e) { if (e.target === $("sheet")) closeSheet(); };
 
-  $("del").onclick = function () {
-    if (!confirm("Effacer ton numéro ? Tous tes partages seront arrêtés.")) return;
-    $("del").disabled = true;
-    db.rpc("clear_my_phone").then(function (r) {
-      $("del").disabled = false;
-      if (r.error) { say("Impossible pour le moment."); return; }
-      say("Numéro effacé, partages arrêtés.", true); load();
-    });
+  $("b-search").onclick = function () { var b = $("sbox"); var open = b.className.indexOf("hidden") > -1; b.className = open ? "" : "hidden"; if (open) $("q").focus(); else { $("q").value = ""; dessiner(); } };
+  $("q").oninput = dessiner;
+  $("a-group").onclick = function () { toast("Les appels de groupe (2 à 6) arrivent bientôt."); };
+  $("a-id").onclick = function () {
+    var v = (prompt("Budy ID de la personne à appeler :") || "").replace(/\D/g, "");
+    if (!v) return;
+    var f = friends.filter(function (x) { return String(x.other_budy_id) === v; })[0];
+    if (!f) { toast("Cette personne n'est pas dans tes amis."); return; }
+    startCall(f.other_id, f.other_username, "audio");
   };
+  $("a-fav").onclick = function () { onlyFav = !onlyFav; $("a-fav").style.color = onlyFav ? "#39ff14" : ""; if (onlyFav && !favs.length) toast("Aucun favori pour le moment."); dessiner(); };
+  $("n-actus").onclick = function (e) { e.preventDefault(); toast("Les statuts arrivent bientôt."); };
 
+  /* Démarrage */
   db.auth.getSession().then(function (s) {
     var sess = s.data && s.data.session;
-    if (!sess) { $("guest").className = "card"; return; }
+    if (!sess) { $("guest").className = "card"; $("fab").className = "hidden"; return; }
     db.rpc("my_status").then(function (st) {
       if (st.data !== "approved") { $("waiting").className = "card"; return; }
-      $("app").className = "";
+      $("app").className = ""; $("fab").className = "";
       load();
     });
   });
