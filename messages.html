@@ -81,31 +81,45 @@
   #send { position:relative; align-items:center; }
   #go.round { width:46px; height:46px; padding:0; border-radius:50%; flex:none; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition:transform .12s, box-shadow .12s; }
   #go.round svg { width:22px; height:22px; stroke:#000; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
-  #go.round.rec { transform:scale(1.5); box-shadow:0 0 0 6px rgba(57,255,20,.22); }
+  #go.round.rec { transform:scale(1.35); }
   #go.round.lock svg.i-mic, #go.round.lock svg.i-send-ic { display:none; }
-  /* Panneau d'enregistrement façon WhatsApp */
-  #go { position:relative; z-index:41; margin-left:auto; }
-  #rec { position:absolute; left:-16px; right:-16px; bottom:-10px; z-index:40; min-height:72px; background:var(--card); border-top:1px solid var(--line); border-radius:24px 24px 0 0; padding:14px 16px 16px; box-shadow:0 -6px 24px rgba(0,0,0,.45); }
+  /* Panneau d'enregistrement : une seule ligne, comme WhatsApp */
+  #go { position:relative; z-index:41; }
+  #rec { flex:1; min-width:0; height:46px; display:flex; align-items:center; gap:8px; padding:0 5px 0 14px; background:var(--card); border:1px solid var(--line); border-radius:999px; animation:recIn .22s cubic-bezier(.2,.9,.3,1.2); transition:border-color .2s, box-shadow .2s; }
   #rec.hidden { display:none; }
-  #rec.hold { padding-right:84px; }
-  #rec .r-top { display:flex; align-items:center; gap:12px; height:44px; }
-  #rec .tm { font-variant-numeric:tabular-nums; font-weight:600; font-size:1.55rem; min-width:58px; }
-  #rec canvas { flex:1; height:44px; min-width:0; width:100%; }
-  #rec .r-hint { color:var(--muted); font-size:.85rem; margin-top:2px; }
-  #rec .r-bot { display:flex; align-items:center; gap:10px; margin-top:14px; }
-  #rec.hold .r-bot, #rec.lock .r-hint { display:none; }
-  #rec .r-del, #rec .r-send { width:54px; height:54px; border-radius:50%; border:0; padding:0; flex:none; display:flex; align-items:center; justify-content:center; }
-  #rec .r-del { background:#2a1316; color:var(--err); }
-  #rec .r-send { background:var(--neon); color:#000; }
-  #rec .r-pz { flex:1; height:54px; border-radius:999px; border:1px solid var(--line); background:#1f2224; color:var(--text); font-size:1.05rem; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px; }
-  #rec svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-  #rec .r-pz svg { fill:currentColor; stroke:none; width:22px; height:22px; }
-  #lockpill { position:absolute; right:0; bottom:78px; z-index:41; width:42px; padding:10px 0; border-radius:999px; background:var(--card); border:1px solid var(--neon); color:var(--neon); display:flex; flex-direction:column; align-items:center; gap:6px; }
+  #rec.lock { border-color:rgba(57,255,20,.45); box-shadow:0 0 0 3px rgba(57,255,20,.08), 0 6px 18px rgba(0,0,0,.45); }
+  @keyframes recIn { from { opacity:0; transform:translateX(18px) scale(.96); } to { opacity:1; transform:none; } }
+  #rec .rdot { width:10px; height:10px; border-radius:50%; background:var(--err); flex:none; animation:recDot 1s ease-in-out infinite; }
+  #rec.pause .rdot { animation:none; background:var(--muted); }
+  @keyframes recDot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.25; transform:scale(.7); } }
+  #rec .tm { font-variant-numeric:tabular-nums; font-weight:600; font-size:1.05rem; min-width:38px; }
+  #rec canvas { flex:1; height:30px; min-width:0; width:100%; }
+  #rec .r-hint { color:var(--muted); font-size:.82rem; flex:none; padding-right:30px; animation:hintSlide 1.4s ease-in-out infinite; white-space:nowrap; }
+  @keyframes hintSlide { 0%,100% { transform:translateX(0); opacity:.9; } 50% { transform:translateX(-7px); opacity:.5; } }
+  #rec.lock .r-hint { display:none; }
+  #rec .r-del, #rec .r-pz, #rec .r-send { display:none; width:38px; height:38px; border-radius:50%; border:0; padding:0; flex:none; align-items:center; justify-content:center; transition:transform .12s, background .15s; }
+  #rec.lock .r-del, #rec.lock .r-pz, #rec.lock .r-send { display:flex; }
+  #rec .r-del { background:#2a1316; color:var(--err); order:-1; margin-left:-9px; }
+  #rec .r-pz { background:var(--soft,#1f2224); color:var(--text); }
+  #rec .r-pz #rec-pz-tx { display:none; }
+  #rec .r-send { width:40px; height:40px; background:var(--neon); color:#000; box-shadow:0 0 14px rgba(57,255,20,.35); }
+  #rec .r-del:active, #rec .r-pz:active, #rec .r-send:active { transform:scale(.88); }
+  #rec .r-bot { display:contents; }
+  #rec svg { width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #rec .r-pz svg { fill:currentColor; stroke:none; width:17px; height:17px; }
+  #go.round.rec { animation:micPulse 1.2s ease-out infinite; }
+  @keyframes micPulse { 0% { box-shadow:0 0 0 0 rgba(57,255,20,.45); } 100% { box-shadow:0 0 0 16px rgba(57,255,20,0); } }
+  #lockpill { position:absolute; right:3px; bottom:58px; z-index:41; width:38px; padding:9px 0; border-radius:999px; background:var(--card); border:1px solid var(--neon); color:var(--neon); display:flex; flex-direction:column; align-items:center; gap:5px; box-shadow:0 0 16px rgba(57,255,20,.25); animation:pillIn .25s ease-out; }
   #lockpill.hidden { display:none; }
-  #lockpill svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
-  #budy-fond-btn { bottom:84px !important; }
-  body.recording #budy-fond-btn { display:none !important; }
-  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.9rem; z-index:50; }
+  #lockpill svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  #lockpill svg:last-child { animation:chev 1s ease-in-out infinite; }
+  @keyframes pillIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes chev { 0%,100% { transform:translateY(2px); opacity:.5; } 50% { transform:translateY(-3px); opacity:1; } }
+  /* Boutons flottants (Fond, Écouter) : au-dessus de la barre de message, jamais sur le micro */
+  .bv-b { bottom:124px !important; right:12px !important; transform:scale(.82); transform-origin:bottom right; opacity:.92; }
+  #budy-fond-btn { bottom:176px !important; right:12px !important; }
+  body.recording #budy-fond-btn, body.recording .bv-b { display:none !important; }
+  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); animation:pillIn .2s ease-out; box-shadow:0 6px 18px rgba(0,0,0,.5); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.9rem; z-index:50; }
   #toast.hidden { display:none; }
   .b.vo { display:flex; align-items:center; gap:10px; min-width:210px; padding:8px 12px; }
   .vo .pl { width:36px; height:36px; border-radius:50%; border:0; background:var(--neon); color:#000; display:flex; align-items:center; justify-content:center; padding:0; flex:none; }
@@ -205,11 +219,12 @@
       <form id="send">
         <input id="body" maxlength="1000" placeholder="Écris un message..." autocomplete="off">
         <div id="rec" class="hidden">
-          <div class="r-top"><span class="tm" id="rec-tm">0:00</span><canvas id="rec-cv" width="560" height="88"></canvas></div>
-          <div class="r-hint" id="rec-hint">&#9664; Glisse vers la gauche pour annuler</div>
+          <button type="button" class="r-del" id="rec-del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+          <span class="rdot"></span><span class="tm" id="rec-tm">0:00</span>
+          <canvas id="rec-cv" width="400" height="60"></canvas>
+          <span class="r-hint" id="rec-hint">&#9664; Annuler</span>
           <div class="r-bot">
-            <button type="button" class="r-del" id="rec-del" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
-            <button type="button" class="r-pz" id="rec-pz"><svg viewBox="0 0 24 24" id="rec-pz-ic"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg><span id="rec-pz-tx">Pause</span></button>
+            <button type="button" class="r-pz" id="rec-pz" aria-label="Pause"><svg viewBox="0 0 24 24" id="rec-pz-ic"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg><span id="rec-pz-tx">Pause</span></button>
             <button type="button" class="r-send" id="rec-send" aria-label="Envoyer le vocal"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
           </div>
         </div>
@@ -602,12 +617,14 @@
   }
   function drawLive() {
     if (!R) return;
+    var cw = cv.clientWidth * 2, ch = cv.clientHeight * 2;
+    if (cw && (cv.width !== cw || cv.height !== ch)) { cv.width = cw; cv.height = ch; }
     var w = cv.width, h = cv.height, step = 8, n = Math.floor(w / step), arr = R.live;
     cx.clearRect(0, 0, w, h);
     for (var k = 0; k < n; k++) {
       var idx = arr.length - (n - k), x = k * step + 2, lvl = idx >= 0 ? arr[idx] : 0;
-      if (lvl < 0.08) { cx.fillStyle = "#5d666b"; cx.beginPath(); cx.arc(x + 1.5, h / 2, 2, 0, 6.2832); cx.fill(); }
-      else { var bh = Math.max(8, lvl * h); cx.fillStyle = "#39ff14"; cx.fillRect(x, (h - bh) / 2, 3, bh); }
+      if (lvl < 0.08) { cx.fillStyle = "#5d666b"; cx.beginPath(); cx.arc(x + 2, h / 2, 2, 0, 6.2832); cx.fill(); }
+      else { var bh = Math.max(8, lvl * h); cx.fillStyle = "#39ff14"; cx.beginPath(); if (cx.roundRect) cx.roundRect(x, (h - bh) / 2, 4, bh, 2); else cx.rect(x, (h - bh) / 2, 4, bh); cx.fill(); }
     }
   }
   function tick() {
@@ -632,7 +649,7 @@
     $("body").style.display = idle ? "" : "none";
     $("lockpill").className = holding ? "" : "hidden";
     go.className = "btn round" + (holding ? " rec" : "");
-    go.style.visibility = locked ? "hidden" : "";
+    go.style.display = locked ? "none" : "";
     document.body.classList.toggle("recording", !idle);
     var typed = !!$("body").value.trim();
     go.querySelector(".i-mic").style.display = (idle && typed) ? "none" : "";
@@ -726,7 +743,7 @@
     }).catch(function (e) {
       go.disabled = false;
       var m = ((e && e.message) || "").toLowerCase();
-      if (m.indexOf("bucket") > -1 || m.indexOf("audio_") > -1 || m.indexOf("column") > -1) toast("Voice pas encore activé (SQL Supabase).");
+      if (m.indexOf("bucket") > -1 || m.indexOf("audio_") > -1 || m.indexOf("column") > -1 || m.indexOf("permission") > -1) toast("Voice pas encore activé (SQL Supabase).");
       else toast(nice((e && e.message) || ""));
     });
   }
