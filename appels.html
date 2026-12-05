@@ -7,88 +7,104 @@
 <style>
   :root { --bg:#0b0b0c; --card:#161718; --line:#26282a; --neon:#39ff14; --text:#fff; --muted:#9a9ea3; --err:#ff5a5a; --soft:#1f2224; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; line-height:1.4; padding-bottom:96px; }
-  header { padding:16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
-  header a { color:var(--text); text-decoration:none; font-size:1.4rem; font-weight:800; }
-  header a span { color:var(--neon); }
-  header a.s { font-size:.95rem; font-weight:600; color:var(--muted); }
-  main { max-width:520px; margin:0 auto; padding:8px 16px 24px; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; line-height:1.35; padding-bottom:100px; }
   .hidden { display:none !important; }
+  svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  main { max-width:520px; margin:0 auto; padding:0 16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:16px 0; }
   .btn { padding:10px 14px; border:0; border-radius:10px; background:var(--neon); color:#000; font-weight:700; font-size:.95rem; text-decoration:none; display:inline-flex; align-items:center; }
-  svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
-  /* Titre */
-  .top { display:flex; align-items:center; justify-content:space-between; padding:12px 0 6px; }
-  .top h1 { font-size:1.9rem; font-weight:700; }
-  .ib { background:none; border:0; color:var(--text); width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  /* Barre du haut : Appels + loupe + 3 points */
+  .top { display:flex; align-items:center; padding:14px 0 6px; position:relative; }
+  .top h1 { flex:1; font-size:1.55rem; font-weight:600; letter-spacing:.2px; }
+  .ib { background:none; border:0; color:var(--text); width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background .15s; }
   .ib:active { background:var(--soft); }
   .ib svg { width:24px; height:24px; }
+  #menu { position:absolute; right:0; top:54px; z-index:80; min-width:210px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px; box-shadow:0 10px 30px rgba(0,0,0,.6); animation:pop .16s ease-out; transform-origin:top right; }
+  #menu a, #menu button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--text); font-size:1rem; padding:12px 14px; border-radius:10px; text-decoration:none; }
+  #menu a:active, #menu button:active { background:var(--soft); }
+  @keyframes pop { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:none; } }
   #sbox { margin:4px 0 8px; }
   #sbox input { width:100%; padding:12px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:1rem; }
   #sbox input:focus { outline:none; border-color:var(--neon); }
 
-  /* 4 actions rapides */
-  .acts { display:flex; justify-content:space-between; padding:14px 0 6px; }
-  .act { flex:1; background:none; border:0; color:var(--text); display:flex; flex-direction:column; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); }
-  .act .c { width:60px; height:60px; border-radius:50%; background:var(--soft); display:flex; align-items:center; justify-content:center; color:var(--text); border:1px solid var(--line); }
-  .act:active .c { border-color:var(--neon); color:var(--neon); }
-  .act .c svg { width:26px; height:26px; }
+  /* 4 actions rondes */
+  .acts { display:flex; justify-content:space-between; padding:14px 0 4px; }
+  .act { flex:1; background:none; border:0; display:flex; flex-direction:column; align-items:center; gap:9px; font-size:.95rem; color:var(--muted); }
+  .act .c { width:64px; height:64px; border-radius:50%; background:var(--soft); display:flex; align-items:center; justify-content:center; color:var(--text); transition:background .15s, color .15s, transform .12s; }
+  .act:active .c { transform:scale(.92); color:var(--neon); }
+  .act.on .c { background:#12331a; color:var(--neon); }
+  .act .c svg { width:27px; height:27px; }
 
-  h2.t { font-size:1.35rem; font-weight:700; margin:22px 0 4px; }
+  h2.t { font-size:1.3rem; font-weight:600; margin:22px 0 6px; }
+
+  /* Lignes */
+  .r { display:flex; align-items:center; gap:16px; padding:11px 0; cursor:pointer; }
+  .r:active { background:rgba(57,255,20,.05); }
+  .av { width:54px; height:54px; border-radius:50%; flex:none; object-fit:cover; background:#12331a; color:var(--neon); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.25rem; }
+  .mid { flex:1; min-width:0; }
+  .nm { font-size:1.12rem; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nm.miss { color:var(--err); }
+  .ln { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:.95rem; margin-top:2px; white-space:nowrap; overflow:hidden; }
+  .ln svg { width:16px; height:16px; flex:none; stroke-width:2.2; }
+  .ln svg.miss { color:var(--err); }
+  .go { background:none; border:0; color:var(--text); width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .go svg { width:25px; height:25px; }
+  .go:active { color:var(--neon); background:var(--soft); }
+  .empty { color:var(--muted); padding:14px 0; }
   .sep { color:var(--muted); font-size:.85rem; padding:14px 0 2px; }
 
-  /* Lignes d'appel */
-  .r { display:flex; align-items:center; gap:14px; padding:11px 0; cursor:pointer; }
-  .r:active { background:rgba(57,255,20,.05); }
-  .av { width:52px; height:52px; border-radius:50%; flex:none; object-fit:cover; background:#12331a; border:1px solid var(--line); color:var(--neon); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem; }
-  .mid { flex:1; min-width:0; }
-  .nm { font-size:1.08rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .nm.miss { color:var(--err); }
-  .ln { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:.92rem; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ln svg { width:15px; height:15px; flex:none; }
-  .ln svg.miss { color:var(--err); }
-  .ln svg.recv { color:var(--neon); }
-  .go { background:none; border:0; color:var(--text); width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
-  .go svg { width:24px; height:24px; }
-  .go:active { color:var(--neon); }
-  .empty { color:var(--muted); padding:14px 0; }
-
   /* Bouton flottant */
-  #fab { position:fixed; right:18px; bottom:96px; z-index:60; width:62px; height:62px; border-radius:18px; border:0; background:var(--neon); color:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(57,255,20,.25); }
+  #fab { position:fixed; right:18px; bottom:100px; z-index:60; width:64px; height:64px; border-radius:20px; border:0; background:var(--neon); color:#000; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 22px rgba(57,255,20,.28); transition:transform .12s; }
+  #fab:active { transform:scale(.92); }
   #fab svg { width:28px; height:28px; stroke-width:2.2; }
-  #budy-fond-btn { bottom:170px !important; }
+  #budy-fond-btn { bottom:178px !important; right:12px !important; }
+  .bv-b { bottom:236px !important; right:12px !important; transform:scale(.82); transform-origin:bottom right; }
 
   /* Barre du bas */
   nav.bar { position:fixed; left:0; right:0; bottom:0; z-index:55; background:var(--bg); border-top:1px solid var(--line); display:flex; padding:8px 4px 12px; }
-  nav.bar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--text); text-decoration:none; font-size:.8rem; }
-  nav.bar a .p { width:60px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; position:relative; }
-  nav.bar a svg { width:24px; height:24px; }
+  nav.bar a { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--text); text-decoration:none; font-size:.82rem; }
+  nav.bar a .p { width:62px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; position:relative; transition:background .2s; }
+  nav.bar a svg { width:25px; height:25px; }
   nav.bar a.on { font-weight:700; }
   nav.bar a.on .p { background:#12331a; color:var(--neon); }
-  nav.bar a.on { color:var(--text); }
+  nav.bar .bd { position:absolute; top:-6px; right:8px; min-width:19px; height:19px; padding:0 5px; border-radius:99px; background:var(--neon); color:#000; font-size:.72rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
 
-  /* Fenêtre "Nouvel appel" */
-  #sheet { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; }
-  #sheet .in { width:100%; max-width:520px; margin:0 auto; background:var(--card); border-radius:22px 22px 0 0; border-top:1px solid var(--line); max-height:80vh; display:flex; flex-direction:column; }
-  #sheet .hd { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 6px; }
-  #sheet .hd b { font-size:1.2rem; }
-  #sheet .ls { overflow-y:auto; padding:0 16px 22px; }
+  /* Fenêtres du bas */
+  .sheet { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; animation:fade .18s ease-out; }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  .sheet .in { width:100%; max-width:520px; margin:0 auto; background:var(--card); border-radius:24px 24px 0 0; border-top:1px solid var(--line); max-height:82vh; display:flex; flex-direction:column; animation:slide .22s cubic-bezier(.2,.9,.3,1); }
+  @keyframes slide { from { transform:translateY(40px); } to { transform:none; } }
+  .sheet .hd { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 6px; }
+  .sheet .hd b { font-size:1.2rem; }
+  .sheet .ls { overflow-y:auto; padding:0 16px 22px; }
   .vb { display:flex; }
 
-  #toast { position:fixed; left:50%; bottom:170px; transform:translateX(-50%); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:9px 16px; border-radius:999px; font-size:.92rem; z-index:200; max-width:90vw; text-align:center; }
+  /* Clavier */
+  #disp { text-align:center; font-size:2rem; font-weight:600; letter-spacing:2px; min-height:48px; padding:6px 16px 0; font-variant-numeric:tabular-nums; }
+  #who { text-align:center; color:var(--muted); min-height:24px; font-size:.95rem; margin-bottom:6px; }
+  #who.ok { color:var(--neon); }
+  .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 24px; padding:8px 28px 6px; }
+  .pad button { height:62px; border-radius:50%; border:0; background:var(--soft); color:var(--text); font-size:1.5rem; font-weight:500; transition:background .12s, transform .1s; }
+  .pad button:active { background:#12331a; transform:scale(.93); }
+  .pad .ph { display:flex; justify-content:center; padding:4px 0 24px; gap:18px; }
+  .pad .call { background:var(--neon); color:#000; display:flex; align-items:center; justify-content:center; }
+  .pad .call svg { width:28px; height:28px; }
+  .pad .back { background:none; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+  .pad .back svg { width:26px; height:26px; }
+
+  #toast { position:fixed; left:50%; bottom:180px; transform:translateX(-50%); background:var(--card); border:1px solid var(--neon); color:var(--text); padding:9px 16px; border-radius:999px; font-size:.92rem; z-index:200; max-width:90vw; text-align:center; animation:fade .2s; }
 </style>
 </head>
 <body>
-<header><a href="index.html">Budy <span>Play</span></a><a class="s" href="compte.html">Compte</a></header>
 <main>
-  <div id="guest" class="hidden card">
+  <div id="guest" class="hidden card" style="margin-top:24px">
     <h1 style="font-size:1.5rem;margin-bottom:10px">Appels</h1>
     <p>Connecte-toi pour voir tes appels et tes amis.</p>
     <p style="margin-top:12px"><a class="btn" href="compte.html">Se connecter</a></p>
   </div>
 
-  <div id="waiting" class="hidden card">
+  <div id="waiting" class="hidden card" style="margin-top:24px">
     <h1 style="font-size:1.5rem;margin-bottom:10px">Appels</h1>
     <p>Ton compte doit être accepté par l'équipe Budy Play avant d'utiliser les appels.</p>
     <p style="margin-top:12px"><a class="btn" href="compte.html">Voir mon compte</a></p>
@@ -98,13 +114,20 @@
     <div class="top">
       <h1>Appels</h1>
       <button class="ib" id="b-search" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <button class="ib" id="b-menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+      <div id="menu" class="hidden">
+        <a href="contact.html">Nouveau contact</a>
+        <a href="messages.html">Messages et amis</a>
+        <a href="compte.html">Mon compte</a>
+        <a href="index.html">Accueil Budy Play</a>
+      </div>
     </div>
     <div id="sbox" class="hidden"><input id="q" type="search" placeholder="Rechercher un ami..." autocomplete="off"></div>
 
     <div class="acts">
       <button class="act" id="a-call" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Appeler</button>
-      <button class="act" id="a-group" type="button"><span class="c"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2a4 4 0 0 1 4 3.8v1"/></svg></span>Groupe</button>
-      <button class="act" id="a-id" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span>Budy ID</button>
+      <button class="act" id="a-plan" type="button"><span class="c"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" style="stroke-width:2.6"/></svg></span>Planifier</button>
+      <button class="act" id="a-pad" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" style="stroke-width:3.4"/></svg></span>Clavier</button>
       <button class="act" id="a-fav" type="button"><span class="c"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>Favoris</button>
     </div>
 
@@ -116,13 +139,19 @@
 
 <button id="fab" class="hidden" type="button" aria-label="Nouvel appel"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/><path d="M19 2v6M16 5h6"/></svg></button>
 
-<div id="sheet" class="hidden"><div class="in">
+<div id="sheet" class="sheet hidden"><div class="in">
   <div class="hd"><b>Nouvel appel</b><button class="ib" id="s-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="ls" id="s-list"></div>
 </div></div>
 
+<div id="padsheet" class="sheet hidden"><div class="in">
+  <div class="hd"><b>Clavier Budy ID</b><button class="ib" id="p-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div id="disp"></div><div id="who">Tape le Budy ID de ton ami</div>
+  <div class="pad" id="pad"></div>
+</div></div>
+
 <nav class="bar">
-  <a href="messages.html"><span class="p"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>Discussions</a>
+  <a href="messages.html"><span class="p"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span class="bd hidden" id="bd-msg"></span></span>Discussions</a>
   <a href="#" id="n-actus"><span class="p"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/></svg></span>Actus</a>
   <a href="communaute.html"><span class="p"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2a4 4 0 0 1 4 3.8v1"/></svg></span>Communautés</a>
   <a href="appels.html" class="on"><span class="p"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Appels</a>
@@ -135,7 +164,7 @@
   var cfg = window.BUDY_CONFIG || {};
   var $ = function (id) { return document.getElementById(id); };
   var db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
-  var calls = [], friends = [], favs = [], onlyFav = false;
+  var calls = [], friends = [], favs = [], onlyFav = false, digits = "";
   try { favs = JSON.parse(localStorage.getItem("budy_fav_calls") || "[]"); } catch (e) {}
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -144,6 +173,7 @@
   var P_IN = '<path d="M17 7 7 17"/><path d="M16 17H7V8"/>';
   var P_PHONE = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>';
   var P_VIDEO = '<rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10.5 6-3.5v10l-6-3.5"/>';
+  var P_BACK = '<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6M12 9l6 6"/>';
 
   var tt = null;
   function toast(t) { var x = $("toast"); if (!x) { x = el("div"); x.id = "toast"; document.body.appendChild(x); } x.textContent = t; x.className = ""; clearTimeout(tt); tt = setTimeout(function () { x.className = "hidden"; }, 2400); }
@@ -171,7 +201,7 @@
     else toast("Les appels en direct arrivent bientôt.");
   }
 
-  /* Regroupe les appels consécutifs identiques (comme WhatsApp : "Nom (2)") */
+  /* Regroupe les appels qui se suivent et sont identiques : "Nom (2)" */
   function grouper(rows) {
     var out = [];
     rows.forEach(function (c) {
@@ -183,20 +213,20 @@
     return out;
   }
 
-  function row(opts) {
+  function row(o) {
     var r = el("div", "r");
-    r.appendChild(avatar(opts.name, opts.avatar));
+    r.appendChild(avatar(o.name, o.avatar));
     var mid = el("div", "mid");
-    mid.appendChild(el("div", "nm" + (opts.miss ? " miss" : ""), opts.name + (opts.n > 1 ? " (" + opts.n + ")" : "")));
+    mid.appendChild(el("div", "nm" + (o.miss ? " miss" : ""), o.name + (o.n > 1 ? " (" + o.n + ")" : "")));
     var ln = el("div", "ln");
-    if (opts.dir) ln.appendChild(svg(opts.dir === "out" ? P_OUT : P_IN, opts.miss ? "miss" : (opts.dir === "in" ? "recv" : "")));
-    ln.appendChild(el("span", null, opts.line));
+    if (o.dir) ln.appendChild(svg(o.dir === "out" ? P_OUT : P_IN, o.miss ? "miss" : ""));
+    ln.appendChild(el("span", null, o.line));
     mid.appendChild(ln); r.appendChild(mid);
     var g = el("button", "go"); g.type = "button"; g.setAttribute("aria-label", "Appeler");
-    g.appendChild(svg(opts.kind === "video" ? P_VIDEO : P_PHONE));
-    g.onclick = function (e) { e.stopPropagation(); startCall(opts.id, opts.name, opts.kind || "audio"); };
+    g.appendChild(svg(o.kind === "video" ? P_VIDEO : P_PHONE));
+    g.onclick = function (e) { e.stopPropagation(); startCall(o.id, o.name, o.kind || "audio"); };
     r.appendChild(g);
-    r.onclick = function () { startCall(opts.id, opts.name, opts.kind || "audio"); };
+    r.onclick = function () { startCall(o.id, o.name, o.kind || "audio"); };
     return r;
   }
 
@@ -205,27 +235,29 @@
     box.textContent = ""; info.className = "empty hidden";
     function ok(name, id) { if (onlyFav && favs.indexOf(id) < 0) return false; return !q || String(name).toLowerCase().indexOf(q) > -1; }
     var rec = grouper(calls).filter(function (c) { return ok(c.other_username, c.other_id); });
-    var vus = {}; calls.forEach(function (c) { vus[c.other_id] = 1; });
-    var autres = friends.filter(function (f) { return !vus[f.other_id] && ok(f.other_username, f.other_id); });
     rec.forEach(function (c) {
       var miss = c.direction === "in" && (c.status === "missed" || c.status === "declined");
       box.appendChild(row({ id: c.other_id, name: c.other_username, avatar: c.other_avatar, n: c.n, miss: miss, dir: c.direction, kind: c.kind, line: quand(c.started_at) }));
     });
-    if (autres.length) {
-      box.appendChild(el("div", "sep", rec.length ? "Tes amis" : "Appuie sur un ami pour l'appeler"));
-      autres.forEach(function (f) { box.appendChild(row({ id: f.other_id, name: f.other_username, avatar: f.avatar, kind: "audio", line: "Aucun appel pour le moment" })); });
-    }
-    if (!rec.length && !autres.length) {
-      info.textContent = onlyFav ? "Aucun favori." : q ? "Personne ne correspond." : "Aucun ami pour le moment. Ajoute des amis dans Messages, puis appelle-les ici.";
-      info.className = "empty";
+    if (!rec.length) {
+      var autres = friends.filter(function (f) { return ok(f.other_username, f.other_id); });
+      if (autres.length) {
+        box.appendChild(el("div", "sep", "Aucun appel pour le moment. Appuie sur un ami pour l'appeler."));
+        autres.forEach(function (f) { box.appendChild(row({ id: f.other_id, name: f.other_username, avatar: f.avatar, kind: "audio", line: "Ami Budy Play" })); });
+      } else {
+        info.textContent = onlyFav ? "Aucun favori." : q ? "Personne ne correspond." : "Aucun appel. Ajoute des amis dans Messages, puis appelle-les ici.";
+        info.className = "empty";
+      }
     }
   }
 
   function load() {
-    Promise.all([db.rpc("my_calls", { p_limit: 100 }), db.rpc("my_friends")]).then(function (res) {
+    Promise.all([db.rpc("my_calls", { p_limit: 100 }), db.rpc("my_friends"), db.rpc("my_conversations")]).then(function (res) {
       calls = res[0].error ? [] : (res[0].data || []);
       friends = (res[1].data || []).filter(function (x) { return x.status === "accepted"; });
       friends.sort(function (a, b) { return String(a.other_username).localeCompare(String(b.other_username)); });
+      var un = 0; (res[2].data || []).forEach(function (c) { un += Number(c.unread || 0); });
+      var bd = $("bd-msg"); bd.textContent = un > 99 ? "99+" : String(un); bd.className = un ? "bd" : "bd hidden";
       dessiner();
       var ids = friends.map(function (f) { return f.other_id; });
       if (!ids.length) return;
@@ -238,7 +270,7 @@
     });
   }
 
-  /* Fenêtre "Nouvel appel" */
+  /* Nouvel appel */
   function openSheet() {
     var box = $("s-list"); box.textContent = "";
     if (!friends.length) box.appendChild(el("p", "empty", "Aucun ami pour le moment. Ajoute des amis dans Messages."));
@@ -253,29 +285,56 @@
       v.onclick = function () { closeSheet(); startCall(f.other_id, f.other_username, "video"); };
       vb.appendChild(a); vb.appendChild(v); r.appendChild(vb); box.appendChild(r);
     });
-    $("sheet").className = "";
+    $("sheet").className = "sheet";
   }
-  function closeSheet() { $("sheet").className = "hidden"; }
+  function closeSheet() { $("sheet").className = "sheet hidden"; }
   $("fab").onclick = openSheet; $("a-call").onclick = openSheet; $("s-close").onclick = closeSheet;
   $("sheet").onclick = function (e) { if (e.target === $("sheet")) closeSheet(); };
 
+  /* Clavier : on tape un Budy ID */
+  function showPad() {
+    $("disp").textContent = digits;
+    var f = digits ? friends.filter(function (x) { return String(x.other_budy_id) === digits; })[0] : null;
+    $("who").textContent = f ? f.other_username : (digits ? "Pas dans tes amis" : "Tape le Budy ID de ton ami");
+    $("who").className = f ? "ok" : "";
+  }
+  (function buildPad() {
+    var p = $("pad");
+    ["1","2","3","4","5","6","7","8","9"].forEach(function (k) { var b = el("button", null, k); b.type = "button"; b.onclick = function () { if (digits.length < 10) { digits += k; showPad(); } }; p.appendChild(b); });
+    var e1 = el("span"); p.appendChild(e1);
+    var z = el("button", null, "0"); z.type = "button"; z.onclick = function () { if (digits.length < 10) { digits += "0"; showPad(); } }; p.appendChild(z);
+    var bk = el("button", "back"); bk.type = "button"; bk.setAttribute("aria-label", "Effacer"); bk.appendChild(svg(P_BACK));
+    bk.onclick = function () { digits = digits.slice(0, -1); showPad(); }; p.appendChild(bk);
+    var ph = el("div", "ph"); ph.style.gridColumn = "1 / -1";
+    function cb(kind, path, label) {
+      var b = el("button", "call"); b.type = "button"; b.setAttribute("aria-label", label); b.style.width = "72px"; b.appendChild(svg(path));
+      b.onclick = function () {
+        var f = friends.filter(function (x) { return String(x.other_budy_id) === digits; })[0];
+        if (!f) { toast(digits ? "Cette personne n'est pas dans tes amis." : "Tape un Budy ID."); return; }
+        $("padsheet").className = "sheet hidden"; startCall(f.other_id, f.other_username, kind);
+      };
+      return b;
+    }
+    ph.appendChild(cb("audio", P_PHONE, "Appel audio")); ph.appendChild(cb("video", P_VIDEO, "Appel vidéo"));
+    p.appendChild(ph);
+  })();
+  $("a-pad").onclick = function () { digits = ""; showPad(); $("padsheet").className = "sheet"; };
+  $("p-close").onclick = function () { $("padsheet").className = "sheet hidden"; };
+  $("padsheet").onclick = function (e) { if (e.target === $("padsheet")) $("padsheet").className = "sheet hidden"; };
+
+  /* Recherche, menu, autres boutons */
   $("b-search").onclick = function () { var b = $("sbox"); var open = b.className.indexOf("hidden") > -1; b.className = open ? "" : "hidden"; if (open) $("q").focus(); else { $("q").value = ""; dessiner(); } };
   $("q").oninput = dessiner;
-  $("a-group").onclick = function () { toast("Les appels de groupe (2 à 6) arrivent bientôt."); };
-  $("a-id").onclick = function () {
-    var v = (prompt("Budy ID de la personne à appeler :") || "").replace(/\D/g, "");
-    if (!v) return;
-    var f = friends.filter(function (x) { return String(x.other_budy_id) === v; })[0];
-    if (!f) { toast("Cette personne n'est pas dans tes amis."); return; }
-    startCall(f.other_id, f.other_username, "audio");
-  };
-  $("a-fav").onclick = function () { onlyFav = !onlyFav; $("a-fav").style.color = onlyFav ? "#39ff14" : ""; if (onlyFav && !favs.length) toast("Aucun favori pour le moment."); dessiner(); };
+  $("b-menu").onclick = function (e) { e.stopPropagation(); $("menu").className = $("menu").className.indexOf("hidden") > -1 ? "" : "hidden"; };
+  document.addEventListener("click", function () { $("menu").className = "hidden"; });
+  $("a-plan").onclick = function () { toast("Planifier un appel arrive bientôt."); };
+  $("a-fav").onclick = function () { onlyFav = !onlyFav; $("a-fav").className = "act" + (onlyFav ? " on" : ""); if (onlyFav && !favs.length) toast("Aucun favori pour le moment."); dessiner(); };
   $("n-actus").onclick = function (e) { e.preventDefault(); toast("Les statuts arrivent bientôt."); };
 
   /* Démarrage */
   db.auth.getSession().then(function (s) {
     var sess = s.data && s.data.session;
-    if (!sess) { $("guest").className = "card"; $("fab").className = "hidden"; return; }
+    if (!sess) { $("guest").className = "card"; return; }
     db.rpc("my_status").then(function (st) {
       if (st.data !== "approved") { $("waiting").className = "card"; return; }
       $("app").className = ""; $("fab").className = "";
