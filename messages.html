@@ -234,6 +234,103 @@
   #emo .eg button { transition:transform .12s; }
   #emo .soon { grid-column:1/-1; text-align:center; color:var(--muted); padding:30px 12px; font-size:.95rem; }
   #emo .soon b { display:block; color:var(--neon); font-size:1.05rem; margin-bottom:6px; }
+
+  /* ===== v6 : trombone, caméra, photos ===== */
+  #toast { z-index:200; }
+  body.sheetopen .bv-b, body.sheetopen #budy-fond-btn, body.camopen .bv-b, body.camopen #budy-fond-btn { display:none !important; }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  #shade { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.6); animation:fade .2s ease-out; }
+  #shade.hidden, #sheet.hidden, #cam.hidden, #pv.hidden, #vw.hidden { display:none; }
+  #sheet { position:fixed; left:0; right:0; bottom:0; z-index:61; max-width:640px; margin:0 auto; background:#111314; border-radius:22px 22px 0 0; border-top:1px solid rgba(57,255,20,.28); box-shadow:0 -10px 40px rgba(0,0,0,.6); padding:8px 8px calc(16px + env(safe-area-inset-bottom)); animation:sheetUp .3s cubic-bezier(.2,.9,.3,1); }
+  @keyframes sheetUp { from { transform:translateY(100%); } to { transform:none; } }
+  #sheet .grab { width:40px; height:4px; border-radius:4px; background:#3a3f43; margin:3px auto 16px; }
+  .agrid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px 2px; }
+  .att { background:none; border:0; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:7px; font-size:.74rem; position:relative; animation:attIn .35s cubic-bezier(.2,.9,.3,1.2) both; padding:0; }
+  .att:nth-child(2) { animation-delay:.03s; } .att:nth-child(3) { animation-delay:.06s; } .att:nth-child(4) { animation-delay:.09s; } .att:nth-child(5) { animation-delay:.12s; } .att:nth-child(6) { animation-delay:.15s; } .att:nth-child(7) { animation-delay:.18s; }
+  @keyframes attIn { from { opacity:0; transform:translateY(18px) scale(.85); } to { opacity:1; transform:none; } }
+  .att .ic { width:62px; height:36px; border-radius:99px; border:1px solid #2a2f33; background:#171a1c; display:flex; align-items:center; justify-content:center; transition:transform .12s, border-color .15s, box-shadow .15s; }
+  .att .ic svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+  .att:active .ic { transform:scale(.9); border-color:var(--neon); box-shadow:0 0 12px rgba(57,255,20,.3); }
+  .att em { font-style:normal; white-space:nowrap; }
+  .att .nw { position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:var(--neon); color:#000; font-size:.62rem; font-weight:800; border-radius:99px; padding:1px 7px; box-shadow:0 0 10px rgba(57,255,20,.4); }
+  .galbtn { margin:20px 6px 0; width:calc(100% - 12px); display:flex; align-items:center; gap:12px; background:#171a1c; border:1px solid #2a2f33; border-radius:16px; padding:12px 14px; color:var(--text); text-align:left; font-size:.98rem; transition:transform .12s, border-color .15s; }
+  .galbtn:active { transform:scale(.98); border-color:var(--neon); }
+  .galbtn .gi { width:38px; height:38px; border-radius:12px; background:#12331a; color:var(--neon); display:flex; align-items:center; justify-content:center; flex:none; }
+  .galbtn .gi svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+  .galbtn small { display:block; color:var(--muted); font-size:.78rem; margin-top:1px; }
+  /* caméra */
+  #cam { position:fixed; inset:0; z-index:100; background:#000; animation:fade .2s ease-out; overflow:hidden; }
+  #cam-v { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
+  #cam.snap::after { content:""; position:absolute; inset:0; background:#fff; animation:snapF .28s ease-out forwards; pointer-events:none; z-index:5; }
+  @keyframes snapF { from { opacity:.9; } to { opacity:0; } }
+  .cb { width:44px; height:44px; border-radius:50%; border:0; background:rgba(0,0,0,.45); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); transition:transform .12s, background .15s, color .15s; }
+  .cb:active { transform:scale(.88); }
+  .cb svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .cb.on { background:var(--neon); color:#000; }
+  .cb.big { width:54px; height:54px; }
+  #cam .cx { position:absolute; top:calc(14px + env(safe-area-inset-top)); left:14px; z-index:3; }
+  #cam .cf { position:absolute; top:calc(14px + env(safe-area-inset-top)); right:14px; z-index:3; }
+  #cam-rt { position:absolute; top:calc(20px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:3; background:rgba(0,0,0,.55); border-radius:99px; padding:5px 13px; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:7px; font-weight:600; }
+  #cam-rt.hidden { display:none; }
+  #cam-rt::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--err); animation:recDot 1s ease-in-out infinite; }
+  .cam-bot { position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(5,1fr); align-items:center; justify-items:center; padding:0 8px; z-index:3; }
+  .shut { grid-column:3; width:78px; height:78px; border-radius:50%; border:4px solid #fff; background:transparent; padding:5px; transition:transform .12s, border-color .2s; }
+  .shut i { display:block; width:100%; height:100%; border-radius:50%; background:#fff; transition:all .22s; }
+  .shut:active { transform:scale(.92); }
+  #cam.vid .shut { border-color:var(--neon); } #cam.vid .shut i { background:var(--err); }
+  #cam.recording .shut i { border-radius:12px; transform:scale(.5); }
+  #cam.recording .shut { animation:micPulse 1.3s ease-out infinite; }
+  .cam-modes { position:absolute; left:0; right:0; bottom:calc(14px + env(safe-area-inset-bottom)); display:flex; justify-content:center; gap:4px; z-index:3; }
+  .cam-modes button { background:none; border:0; color:#e6e6e6; font-size:1rem; padding:9px 17px; border-radius:99px; transition:background .2s, color .2s; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+  .cam-modes button.on { background:rgba(57,255,20,.2); color:var(--neon); font-weight:700; }
+  #cam.recording .cam-modes, #cam.recording .cam-bot .cb { opacity:0; pointer-events:none; }
+  /* aperçu avant envoi */
+  #pv { position:fixed; inset:0; z-index:110; background:#000; display:flex; flex-direction:column; animation:fade .2s ease-out; }
+  .pv-top { display:flex; align-items:center; justify-content:space-between; padding:calc(12px + env(safe-area-inset-top)) 12px 6px; }
+  #pv-n { color:var(--muted); font-size:.95rem; }
+  #pv-stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:6px 10px; }
+  #pv-stage img, #pv-stage video { max-width:100%; max-height:100%; border-radius:14px; object-fit:contain; animation:bIn .25s ease-out; }
+  .pvfile { display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; color:var(--text); max-width:80%; }
+  .pvfile .fi { width:86px; height:100px; border-radius:18px; background:#12331a; color:var(--neon); display:flex; align-items:center; justify-content:center; }
+  .pvfile .fi svg { width:40px; height:40px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .pvfile b { word-break:break-all; } .pvfile small { color:var(--muted); }
+  #pv-strip { display:flex; gap:8px; overflow-x:auto; padding:8px 12px 2px; scrollbar-width:none; }
+  #pv-strip:empty { display:none; }
+  #pv-strip button { flex:none; width:54px; height:54px; border-radius:11px; border:2px solid transparent; overflow:hidden; background:#1b1d1f; padding:0; color:var(--neon); display:flex; align-items:center; justify-content:center; transition:border-color .15s, transform .15s; }
+  #pv-strip button.on { border-color:var(--neon); transform:scale(1.06); }
+  #pv-strip img, #pv-strip video { width:100%; height:100%; object-fit:cover; display:block; }
+  #pv-strip svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; }
+  .pv-bar { display:flex; gap:8px; align-items:center; padding:8px 8px calc(12px + env(safe-area-inset-bottom)); }
+  .pcap { flex:1; height:48px; border-radius:999px; border:1px solid var(--line); background:rgba(24,26,27,.96); display:flex; align-items:center; padding:0 16px; transition:border-color .2s, box-shadow .2s; }
+  .pcap:focus-within { border-color:rgba(57,255,20,.6); box-shadow:0 0 0 3px rgba(57,255,20,.1); }
+  .pcap input { width:100%; border:0; background:transparent; font-size:1.02rem; padding:0; border-radius:0; }
+  #pv-send { width:48px; height:48px; border-radius:50%; border:0; flex:none; background:linear-gradient(145deg,#59ff3a,#2fd90f); box-shadow:0 0 14px rgba(57,255,20,.35); display:flex; align-items:center; justify-content:center; transition:transform .12s; }
+  #pv-send:active { transform:scale(.9); }
+  #pv-send svg { width:22px; height:22px; fill:none; stroke:#000; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  /* bulles photo / vidéo / fichier / position */
+  .b.mm { padding:3px; max-width:78%; }
+  .b.mm .mw { position:relative; border-radius:14px; overflow:hidden; width:240px; max-width:100%; background:#0c0d0e; cursor:pointer; line-height:0; }
+  .b.mm .mw img, .b.mm .mw video { width:100%; height:100%; display:block; object-fit:cover; transition:transform .25s; }
+  .b.mm .mw:active img { transform:scale(1.03); }
+  .b.mm .pbtn { position:absolute; left:50%; top:50%; width:50px; height:50px; margin:-25px 0 0 -25px; border-radius:50%; background:rgba(0,0,0,.55); border:1.5px solid rgba(255,255,255,.7); display:flex; align-items:center; justify-content:center; }
+  .b.mm .pbtn svg { width:20px; height:20px; fill:#fff; margin-left:3px; }
+  .b.mm .meta.ov { position:absolute; right:6px; bottom:6px; float:none; margin:0; top:auto; background:rgba(0,0,0,.55); border-radius:99px; padding:1px 7px; color:#fff; line-height:1.35; }
+  .b.mm .cap { display:block; padding:6px 9px 0; line-height:1.3; }
+  .b.mm .cap + .meta { margin-right:7px; margin-bottom:2px; }
+  .fcard, .lcard { display:flex; align-items:center; gap:11px; padding:6px 8px 2px; text-decoration:none; color:inherit; min-width:210px; }
+  .fcard .fi, .lcard .fi { width:42px; height:46px; border-radius:10px; background:rgba(0,0,0,.28); color:var(--neon); display:flex; align-items:center; justify-content:center; flex:none; }
+  .lcard .fi { height:42px; border-radius:50%; background:rgba(57,255,20,.14); }
+  .fcard .fi svg, .lcard .fi svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .fcard b, .lcard b { display:block; font-weight:600; font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:190px; }
+  .fcard small, .lcard small { display:block; color:rgba(255,255,255,.55); font-size:.75rem; margin:0; }
+  .b.fl, .b.lc { padding:4px 8px 5px 4px; }
+  /* visionneuse */
+  #vw { position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.96); display:flex; align-items:center; justify-content:center; animation:fade .2s ease-out; }
+  #vw-stage { width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:56px 0; }
+  #vw-stage img, #vw-stage video { max-width:100%; max-height:100%; object-fit:contain; animation:bIn .25s ease-out; }
+  #vw .cb { position:absolute; top:calc(12px + env(safe-area-inset-top)); left:12px; }
+  #vw-rp { position:absolute; bottom:calc(16px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:rgba(0,0,0,.6); color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:7px 16px; font-size:.85rem; }
+  #vw-rp.hidden { display:none; }
 </style>
 </head>
 <body>
@@ -350,6 +447,43 @@
         </button>
       </form>
       <div id="emo" class="hidden"></div>
+      <div id="shade" class="hidden"></div>
+      <div id="sheet" class="hidden">
+        <div class="grab"></div>
+        <div class="agrid">
+          <button type="button" class="att" data-a="gal"><span class="ic" style="color:#3b9bff"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><em>Galerie</em></button>
+          <button type="button" class="att" data-a="cam"><span class="ic" style="color:#ff4f7b"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><em>Caméra</em></button>
+          <button type="button" class="att" data-a="loc"><span class="ic" style="color:#2ee6a6"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><em>Localisation</em></button>
+          <button type="button" class="att" data-a="soon"><span class="ic" style="color:#3b9bff"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><em>Contact</em></button>
+          <button type="button" class="att" data-a="doc"><span class="ic" style="color:#8f7bff"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><em>Document</em></button>
+          <button type="button" class="att" data-a="soon"><span class="ic" style="color:#ffb020"><svg viewBox="0 0 24 24"><path d="M3 5h12M3 12h18M3 19h8"/></svg></span><em>Sondage</em></button>
+          <button type="button" class="att" data-a="soon"><span class="nw">Nouveau</span><span class="ic" style="color:#ff4f7b"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><em>Événement</em></button>
+        </div>
+        <button type="button" class="galbtn" data-a="gal"><span class="gi"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span><span>Photos et vidéos<small>Ouvrir ma galerie</small></span></button>
+      </div>
+      <div id="cam" class="hidden">
+        <video id="cam-v" playsinline muted autoplay></video>
+        <button type="button" class="cb cx" id="cam-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <button type="button" class="cb cf" id="cam-fl" aria-label="Flash"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/><path d="m3 3 18 18"/></svg></button>
+        <div id="cam-rt" class="hidden">0:00</div>
+        <div class="cam-bot">
+          <button type="button" class="cb big" id="cam-gal" aria-label="Galerie"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></button>
+          <button type="button" class="cb" id="cam-fx" aria-label="Effets"><svg viewBox="0 0 24 24"><path d="m15 4-1 1M21 10l-1 1M10 2l.5 2M20 4l-2 2M3 21l11-11"/><path d="m13 7 4 4"/><path d="M2 2h.01M22 2h.01"/></svg></button>
+          <button type="button" class="shut" id="cam-sh" aria-label="Capturer"><i></i></button>
+          <span></span>
+          <button type="button" class="cb big" id="cam-fp" aria-label="Changer de caméra"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+        </div>
+        <div class="cam-modes"><button type="button" data-m="video">Vidéo</button><button type="button" data-m="photo" class="on">Photo</button><button type="button" data-m="note">Note vidéo</button></div>
+      </div>
+      <div id="pv" class="hidden">
+        <div class="pv-top"><button type="button" class="cb" id="pv-x" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><span id="pv-n"></span><button type="button" class="cb" id="pv-del" aria-label="Retirer"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
+        <div id="pv-stage"></div>
+        <div id="pv-strip"></div>
+        <div class="pv-bar"><div class="pcap"><input id="pv-cap" maxlength="300" placeholder="Ajouter une légende..." autocomplete="off"></div><button type="button" id="pv-send" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+      </div>
+      <div id="vw" class="hidden"><button type="button" class="cb" id="vw-x" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="vw-stage"></div><button type="button" id="vw-rp" class="hidden">Signaler</button></div>
+      <input type="file" id="f-gal" accept="image/*,video/*" multiple hidden>
+      <input type="file" id="f-doc" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.csv" hidden>
       <div id="toast" class="hidden"></div>
     </div>
   </div>
@@ -562,10 +696,12 @@
     if (shown[m.id]) return; shown[m.id] = 1;
     addDay(m.created_at);
     if (m.audio_url) { addVoice(m); return; }
+    if (m.media_url) { addMedia(m); return; }
     var mine = m.sender_id === me, txt = m.body || "";
     var big = BIG.test(txt.trim());
     var b = el("div", "b" + (mine ? " me" : "") + (big ? " big" : ""));
-    b.appendChild(el("span", "tx", txt));
+    var lm = /^📍 Position : (https:\/\/www\.google\.com\/maps\?q=[-\d.,]+)$/.exec(txt);
+    if (lm) { b.className += " lc"; b.appendChild(locCard(lm[1])); } else b.appendChild(el("span", "tx", txt));
     var mt = el("span", "meta"); mt.appendChild(el("span", null, hhmm(m.created_at)));
     if (mine) mt.appendChild(tickEl(m));
     b.appendChild(mt);
@@ -758,7 +894,7 @@
 
   /* ---------- Voice : enregistrement ---------- */
   var toastT = null;
-  function toast(t) { var x = $("toast"); x.textContent = t; x.className = ""; clearTimeout(toastT); toastT = setTimeout(function () { x.className = "hidden"; }, 2200); }
+  function toast(t, ms) { var x = $("toast"); x.textContent = t; x.className = ""; clearTimeout(toastT); toastT = setTimeout(function () { x.className = "hidden"; }, ms || 2200); }
   var go = $("go"), recBox = $("rec"), cv = $("rec-cv"), cx = cv.getContext("2d");
   var R = null; /* session d'enregistrement en cours */
 
@@ -960,12 +1096,248 @@
   function closeEmo() { $("emo").className = "hidden"; document.body.classList.remove("emoopen"); }
   $("b-emo").onclick = function () { if ($("emo").className.indexOf("hidden") > -1) openEmo(); else { closeEmo(); $("body").focus(); } };
   $("body").addEventListener("focus", closeEmo);
-  $("b-clip").onclick = function () { toast("Envoyer des fichiers arrive bientôt."); };
-  $("b-cam").onclick = function () { toast("Envoyer des photos arrive bientôt."); };
+  $("b-clip").onclick = function () { openSheet(); };
+  $("b-cam").onclick = function () { openCam(); };
+
+  /* ---------- Pièces jointes : trombone, caméra, aperçu, envoi ---------- */
+  var MAXB = 25 * 1024 * 1024, pend = [], pvIdx = 0, sendingMedia = false;
+  var SVG = {
+    file: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>'
+  };
+  function fsize(n) { n = Number(n) || 0; return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " Ko" : (n / 1048576).toFixed(1).replace(".", ",") + " Mo"; }
+  function openSheet() { closeEmo(); $("body").blur(); $("shade").className = ""; $("sheet").className = ""; document.body.classList.add("sheetopen"); }
+  function closeSheet() { $("shade").className = "hidden"; $("sheet").className = "hidden"; document.body.classList.remove("sheetopen"); }
+  $("shade").onclick = closeSheet;
+  $("sheet").addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-a]") : null; if (!t) return;
+    var a = t.getAttribute("data-a"); closeSheet();
+    if (a === "gal") $("f-gal").click();
+    else if (a === "doc") $("f-doc").click();
+    else if (a === "cam") openCam();
+    else if (a === "loc") sendLoc();
+    else toast("Bientôt disponible.");
+  });
+  function addFiles(list) {
+    Array.prototype.slice.call(list || []).forEach(function (f) {
+      if (f.size > MAXB) { toast("« " + f.name + " » dépasse 25 Mo."); return; }
+      var kind = (f.type || "").indexOf("image/") === 0 ? "image" : (f.type || "").indexOf("video/") === 0 ? "video" : "file";
+      pend.push({ file: f, kind: kind, url: kind === "file" ? null : URL.createObjectURL(f) });
+    });
+    if (pend.length) { pvIdx = Math.min(pvIdx, pend.length - 1); openPv(); }
+  }
+  $("f-gal").onchange = function () { addFiles(this.files); this.value = ""; };
+  $("f-doc").onchange = function () { addFiles(this.files); this.value = ""; };
+  function rel(it) { if (it.url) { try { URL.revokeObjectURL(it.url); } catch (e) {} } }
+  function fileBox(it) {
+    var d = el("div", "pvfile"), i = el("div", "fi"); i.innerHTML = SVG.file; d.appendChild(i);
+    d.appendChild(el("b", null, it.file.name)); d.appendChild(el("small", null, fsize(it.file.size))); return d;
+  }
+  function drawPv() {
+    var st = $("pv-stage"), it = pend[pvIdx]; st.textContent = "";
+    if (!it) { closePv(true); return; }
+    if (it.kind === "image") { var im = document.createElement("img"); im.src = it.url; im.alt = ""; st.appendChild(im); }
+    else if (it.kind === "video") { var v = document.createElement("video"); v.src = it.url; v.controls = true; v.playsInline = true; st.appendChild(v); }
+    else st.appendChild(fileBox(it));
+    $("pv-n").textContent = pend.length > 1 ? (pvIdx + 1) + " / " + pend.length : "";
+    var sp = $("pv-strip"); sp.textContent = "";
+    if (pend.length > 1) pend.forEach(function (p, k) {
+      var b = el("button", k === pvIdx ? "on" : ""); b.type = "button";
+      if (p.kind === "image") { var x = document.createElement("img"); x.src = p.url; x.alt = ""; b.appendChild(x); }
+      else if (p.kind === "video") { var y = document.createElement("video"); y.src = p.url; y.muted = true; b.appendChild(y); }
+      else b.innerHTML = SVG.file;
+      b.onclick = function () { pvIdx = k; drawPv(); }; sp.appendChild(b);
+    });
+  }
+  function openPv() { $("pv").className = ""; drawPv(); }
+  function closePv(discard) {
+    $("pv").className = "hidden"; $("pv-stage").textContent = ""; $("pv-strip").textContent = "";
+    if (discard) { pend.forEach(rel); pend = []; pvIdx = 0; $("pv-cap").value = ""; }
+  }
+  $("pv-x").onclick = function () { closePv(true); };
+  $("pv-del").onclick = function () { var g = pend.splice(pvIdx, 1)[0]; if (g) rel(g); pvIdx = Math.max(0, Math.min(pvIdx, pend.length - 1)); if (!pend.length) closePv(true); else drawPv(); };
+  $("pv-send").onclick = function () {
+    if (sendingMedia || !pend.length) return;
+    var items = pend.slice(), cap = $("pv-cap").value.trim();
+    pend = []; pvIdx = 0; $("pv-cap").value = ""; closePv(false);
+    sendAll(items, cap);
+  };
+  function shrinkImg(file) {
+    return new Promise(function (res) {
+      var im = new Image(), u = URL.createObjectURL(file);
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k), c = document.createElement("canvas");
+        if (/gif|svg/.test(file.type) || !c.toBlob) { URL.revokeObjectURL(u); res({ blob: file, w: w, h: h, type: file.type }); return; }
+        c.width = W; c.height = H; c.getContext("2d").drawImage(im, 0, 0, W, H);
+        c.toBlob(function (b) { URL.revokeObjectURL(u); res(b ? { blob: b, w: W, h: H, type: "image/jpeg" } : { blob: file, w: w, h: h, type: file.type }); }, "image/jpeg", 0.82);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); res({ blob: file, w: 0, h: 0, type: file.type }); };
+      im.src = u;
+    });
+  }
+  function uploadMedia(it, cap) {
+    var conv = currentConv; if (!conv || !me) return Promise.resolve();
+    var p = it.kind === "image" ? shrinkImg(it.file) : Promise.resolve({ blob: it.file, w: 0, h: 0, type: it.file.type || "application/octet-stream" });
+    return p.then(function (o) {
+      var name = it.file.name || "fichier", ext = (name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+      if (it.kind === "image" && o.type === "image/jpeg") ext = "jpg";
+      var path = me + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+      return db.storage.from("chat-media").upload(path, o.blob, { contentType: (o.type || "application/octet-stream").split(";")[0], cacheControl: "31536000" }).then(function (up) {
+        if (up.error) throw up.error;
+        var url = db.storage.from("chat-media").getPublicUrl(path).data.publicUrl;
+        var label = it.kind === "image" ? "📷 Photo" : it.kind === "video" ? "🎬 Vidéo" : "📎 " + name.slice(0, 80);
+        var row = { conversation_id: conv, sender_id: me, body: cap || label, media_url: url, media_type: it.kind, media_name: name.slice(0, 120), media_size: o.blob.size };
+        if (o.w) { row.media_w = o.w; row.media_h = o.h; }
+        return db.from("messages").insert(row).select("*");
+      });
+    }).then(function (r) { if (r.error) throw r.error; (r.data || []).forEach(addBubble); });
+  }
+  function sendAll(items, cap) {
+    var i = 0; sendingMedia = true;
+    (function next() {
+      if (i >= items.length) { sendingMedia = false; $("toast").className = "hidden"; items.forEach(rel); return; }
+      toast("Envoi " + (items.length > 1 ? (i + 1) + "/" + items.length : "en cours") + "...", 60000);
+      uploadMedia(items[i], i === 0 ? cap : "").then(function () { i++; next(); }).catch(function (e) {
+        sendingMedia = false; items.forEach(rel);
+        var m = ((e && e.message) || "").toLowerCase();
+        if (m.indexOf("bucket") > -1 || m.indexOf("media_") > -1 || m.indexOf("column") > -1 || m.indexOf("row-level") > -1 || m.indexOf("permission") > -1) toast("Photos pas encore activées (SQL Supabase).", 3500);
+        else if (m.indexOf("mime") > -1 || m.indexOf("type") > -1) toast("Ce type de fichier n'est pas accepté.", 3500);
+        else if (m.indexOf("size") > -1 || m.indexOf("large") > -1) toast("Fichier trop lourd (25 Mo max).", 3500);
+        else toast(nice((e && e.message) || ""), 3500);
+      });
+    })();
+  }
+  /* bulles */
+  function locCard(url) {
+    var a = el("a", "lcard"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    var i = el("span", "fi"); i.innerHTML = SVG.pin; a.appendChild(i);
+    var t = el("span"); t.appendChild(el("b", null, "Position partagée")); t.appendChild(el("small", null, "Ouvrir dans Maps")); a.appendChild(t); return a;
+  }
+  function addMedia(m) {
+    var mine = m.sender_id === me, kind = m.media_type, box = $("bubbles");
+    var def = kind === "image" ? "📷 Photo" : kind === "video" ? "🎬 Vidéo" : "", cap = (kind !== "file" && m.body && m.body !== def) ? m.body : "";
+    var b = el("div", "b mm" + (mine ? " me" : "") + (kind === "file" ? " fl" : ""));
+    var mt = el("span", "meta"); mt.appendChild(el("span", null, hhmm(m.created_at))); if (mine) mt.appendChild(tickEl(m));
+    if (kind === "file") {
+      var a = el("a", "fcard"); a.href = m.media_url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      var i = el("span", "fi"); i.innerHTML = SVG.file; a.appendChild(i);
+      var t = el("span"); t.appendChild(el("b", null, m.media_name || "Fichier")); t.appendChild(el("small", null, fsize(m.media_size))); a.appendChild(t);
+      b.appendChild(a); b.appendChild(mt);
+    } else {
+      var w = el("div", "mw"), r = (m.media_w && m.media_h) ? Math.max(0.7, Math.min(1.5, m.media_w / m.media_h)) : 0;
+      if (r) w.style.aspectRatio = String(r); else w.style.minHeight = "160px";
+      var md;
+      if (kind === "image") { md = document.createElement("img"); md.alt = ""; md.loading = "lazy"; md.src = m.media_url; md.onload = function () { box.scrollTop = box.scrollHeight; }; }
+      else { md = document.createElement("video"); md.preload = "metadata"; md.muted = true; md.playsInline = true; md.src = m.media_url + "#t=0.1"; var pb = el("span", "pbtn"); pb.innerHTML = SVG.play; }
+      w.appendChild(md); if (pb) w.appendChild(pb);
+      w.onclick = function () { openVw(m, mine); };
+      b.appendChild(w);
+      if (cap) { b.appendChild(el("span", "cap", cap)); b.appendChild(mt); } else { mt.className = "meta ov"; w.appendChild(mt); }
+    }
+    box.appendChild(b); box.scrollTop = box.scrollHeight;
+  }
+  /* visionneuse */
+  function openVw(m, mine) {
+    var st = $("vw-stage"); st.textContent = "";
+    if (m.media_type === "video") { var v = document.createElement("video"); v.src = m.media_url; v.controls = true; v.autoplay = true; v.playsInline = true; st.appendChild(v); }
+    else { var im = document.createElement("img"); im.src = m.media_url; im.alt = ""; st.appendChild(im); }
+    var rp = $("vw-rp"); rp.className = mine ? "hidden" : "";
+    rp.onclick = function () { closeVw(); openReport(m.id, m.media_type === "video" ? "Vidéo" : "Photo"); };
+    $("vw").className = "";
+  }
+  function closeVw() { $("vw").className = "hidden"; $("vw-stage").textContent = ""; }
+  $("vw-x").onclick = closeVw;
+  /* position */
+  function sendLoc() {
+    if (!currentConv) return;
+    if (!navigator.geolocation) { toast("Position indisponible sur cet appareil."); return; }
+    toast("Recherche de ta position...", 12000);
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var u = "https://www.google.com/maps?q=" + p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6);
+      db.from("messages").insert({ conversation_id: currentConv, sender_id: me, body: "📍 Position : " + u }).select("*").then(function (r) {
+        if (r.error) { toast(nice(r.error.message)); return; }
+        $("toast").className = "hidden"; (r.data || []).forEach(addBubble);
+      });
+    }, function () { toast("Autorise la position dans ton navigateur."); }, { enableHighAccuracy: true, timeout: 12000 });
+  }
+  /* caméra */
+  var camS = null, camFacing = "environment", camMode = "photo", camRec = null, camChunks = [], camT0 = 0, camTi = null, camTorch = false, camDiscard = false;
+  function camStart() {
+    camStop();
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: camMode === "video" }).then(function (s) {
+      camS = s; var v = $("cam-v"); v.srcObject = s; v.style.transform = camFacing === "user" ? "scaleX(-1)" : ""; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    });
+  }
+  function camStop() { if (camS) { camS.getTracks().forEach(function (t) { t.stop(); }); camS = null; } $("cam-v").srcObject = null; }
+  function setModes() {
+    Array.prototype.forEach.call(document.querySelectorAll(".cam-modes button"), function (b) { b.className = b.getAttribute("data-m") === camMode ? "on" : ""; });
+    $("cam").classList.toggle("vid", camMode === "video");
+  }
+  function openCam() {
+    if (!currentConv) return;
+    closeSheet(); closeEmo();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("Caméra indisponible sur ce navigateur."); return; }
+    camMode = "photo"; camTorch = false; $("cam-fl").classList.remove("on"); setModes();
+    $("cam").className = ""; document.body.classList.add("camopen");
+    camStart().catch(function () { closeCam(); toast("Autorise la caméra dans ton navigateur."); });
+  }
+  function closeCam() {
+    if (camRec) { camDiscard = true; try { camRec.stop(); } catch (e) {} }
+    clearInterval(camTi); camStop();
+    $("cam").className = "hidden"; $("cam-rt").className = "hidden"; document.body.classList.remove("camopen");
+  }
+  $("cam-x").onclick = closeCam;
+  $("cam-gal").onclick = function () { closeCam(); $("f-gal").click(); };
+  $("cam-fx").onclick = function () { toast("Les effets arrivent bientôt."); };
+  $("cam-fp").onclick = function () { if (camRec) return; camFacing = camFacing === "user" ? "environment" : "user"; camTorch = false; $("cam-fl").classList.remove("on"); camStart().catch(function () { toast("Impossible de changer de caméra."); }); };
+  $("cam-fl").onclick = function () {
+    var t = camS && camS.getVideoTracks()[0], caps = t && t.getCapabilities ? t.getCapabilities() : {};
+    if (!caps.torch) { toast("Flash indisponible sur cette caméra."); return; }
+    camTorch = !camTorch; t.applyConstraints({ advanced: [{ torch: camTorch }] }).catch(function () {}); this.classList.toggle("on", camTorch);
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".cam-modes button"), function (b) {
+    b.onclick = function () {
+      var m = b.getAttribute("data-m");
+      if (camRec) return;
+      if (m === "note") { toast("Les notes vidéo arrivent bientôt."); return; }
+      if (m === camMode) return;
+      camMode = m; setModes(); camStart().catch(function () { toast("Autorise la caméra et le micro."); });
+    };
+  });
+  function snap() {
+    var v = $("cam-v"); if (!v.videoWidth) return;
+    var c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+    var x = c.getContext("2d"); if (camFacing === "user") { x.translate(c.width, 0); x.scale(-1, 1); }
+    x.drawImage(v, 0, 0);
+    var cm = $("cam"); cm.classList.add("snap"); setTimeout(function () { cm.classList.remove("snap"); }, 320);
+    if (navigator.vibrate) navigator.vibrate(15);
+    c.toBlob(function (b) { if (!b) return; var f = new File([b], "photo-" + Date.now() + ".jpg", { type: "image/jpeg" }); closeCam(); addFiles([f]); }, "image/jpeg", 0.9);
+  }
+  function toggleRec() {
+    if (camRec) { camRec.stop(); return; }
+    var types = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"], type = "";
+    for (var i = 0; i < types.length; i++) { if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { type = types[i]; break; } }
+    var rec; try { rec = type ? new MediaRecorder(camS, { mimeType: type }) : new MediaRecorder(camS); } catch (e) { toast("Enregistrement impossible."); return; }
+    camRec = rec; camChunks = []; camDiscard = false;
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) camChunks.push(e.data); };
+    rec.onstop = function () {
+      clearInterval(camTi); camRec = null; $("cam").classList.remove("recording"); $("cam-rt").className = "hidden";
+      var ty = rec.mimeType || type || "video/webm", b = new Blob(camChunks, { type: ty });
+      if (camDiscard) { camDiscard = false; return; }
+      if (b.size < 1000) return;
+      var ext = ty.indexOf("mp4") > -1 ? "mp4" : "webm";
+      closeCam(); addFiles([new File([b], "video-" + Date.now() + "." + ext, { type: ty.split(";")[0] })]);
+    };
+    rec.start(500); camT0 = Date.now();
+    $("cam").classList.add("recording"); $("cam-rt").className = ""; $("cam-rt").textContent = "0:00";
+    camTi = setInterval(function () { var ms = Date.now() - camT0; $("cam-rt").textContent = mmss(ms); if (ms >= 60000) rec.stop(); }, 250);
+  }
+  $("cam-sh").onclick = function () { if (!camS) return; if (camMode === "photo") snap(); else toggleRec(); };
 
   /* sortie du chat : on coupe tout */
   var oldBack = $("back").onclick;
-  $("back").onclick = function () { cancelRec(); if (currentAudio) currentAudio.pause(); closeEmo(); $("cmenu").className = "hidden"; document.body.classList.remove("inchat"); oldBack(); };
+  $("back").onclick = function () { closeSheet(); closeCam(); closePv(true); closeVw(); cancelRec(); if (currentAudio) currentAudio.pause(); closeEmo(); $("cmenu").className = "hidden"; document.body.classList.remove("inchat"); oldBack(); };
   refreshBtn();
 
   /* ---------- Démarrage ---------- */
