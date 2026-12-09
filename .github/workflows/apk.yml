@@ -1,0 +1,88 @@
+name: Construire l'APK Budy Play
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le site
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Installer Capacitor
+        run: |
+          mkdir -p /tmp/capbuild && cd /tmp/capbuild
+          npm init -y > /dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets@3
+
+      - name: Créer le projet Android
+        run: |
+          cd /tmp/capbuild
+          mkdir -p www assets
+          cat > www/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Budy Play</title>
+          <style>html,body{margin:0;height:100%;background:#0b0b0c;color:#39ff14;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center}</style>
+          </head><body><p>Budy Play...</p>
+          <script>location.replace("https://loubrdmadloubrdmad-ops.github.io/Budy-play/");</script></body></html>
+          HTML
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.budyplay.app",
+            "appName": "Budy Play",
+            "webDir": "www",
+            "server": {
+              "url": "https://loubrdmadloubrdmad-ops.github.io/Budy-play/",
+              "cleartext": false,
+              "allowNavigation": ["loubrdmadloubrdmad-ops.github.io", "*.supabase.co", "*.supabase.in"]
+            },
+            "android": { "backgroundColor": "#0b0b0c" }
+          }
+          JSON
+          npx cap add android
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' "$M"
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Mettre le logo (si présent)
+        run: |
+          cd /tmp/capbuild
+          [ -f "$GITHUB_WORKSPACE/assets/icon.png" ] && cp "$GITHUB_WORKSPACE/assets/icon.png" assets/icon.png || echo "Pas de logo, icône par défaut."
+          [ -f "$GITHUB_WORKSPACE/assets/splash.png" ] && cp "$GITHUB_WORKSPACE/assets/splash.png" assets/splash.png || true
+          if [ -f assets/icon.png ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#0b0b0c' --iconBackgroundColorDark '#0b0b0c' --splashBackgroundColor '#0b0b0c' --splashBackgroundColorDark '#0b0b0c'
+          fi
+
+      - name: Construire l'APK
+        run: |
+          cd /tmp/capbuild/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/BuddyPlay.apk
+          ls -l /tmp/BuddyPlay.apk
+
+      - name: Publier l'APK (lien de téléchargement)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Budy Play APK (version ${{ github.run_number }})
+          body: "Télécharge BuddyPlay.apk, ouvre-le sur ton téléphone Android et installe-le."
+          files: /tmp/BuddyPlay.apk
+          make_latest: true
